@@ -515,6 +515,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       debugPrint('Error fetching JioSaavn home feed: $e');
       if (mounted) setState(() => _isFetchingSaavn = false);
+    }
   }
 
   void _onFilterTap(String filter, {String? playlistId}) {
