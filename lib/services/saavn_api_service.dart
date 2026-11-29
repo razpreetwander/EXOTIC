@@ -267,41 +267,41 @@ class SaavnApiService {
     'dua lipa': 'https://c.saavncdn.com/artists/Dua_Lipa_004_20231120090922_500x500.jpg',
     'ed sheeran': 'https://c.saavncdn.com/artists/Ed_Sheeran_002_20250625073038_500x500.jpg',
     'justin bieber': 'https://c.saavncdn.com/artists/Justin_Bieber_005_20201127112218_500x500.jpg',
-    'ariana grande': 'https://c.saavncdn.com/artists/Ariana_Grande_002_20200227074744_500x500.jpg',
-    'billie eilish': 'https://c.saavncdn.com/artists/Billie_Eilish_003_20200227074812_500x500.jpg',
-    'post malone': 'https://c.saavncdn.com/artists/Post_Malone_002_20200227075142_500x500.jpg',
-    'bruno mars': 'https://c.saavncdn.com/artists/Bruno_Mars_002_20200227074823_500x500.jpg',
-    'coldplay': 'https://c.saavncdn.com/artists/Coldplay_003_20211015114515_500x500.jpg',
-    'eminem': 'https://c.saavncdn.com/artists/Eminem_002_20200227074903_500x500.jpg',
+    'ariana grande': 'https://c.saavncdn.com/artists/Ariana_Grande_007_20260616180049_500x500.jpg',
+    'billie eilish': 'https://c.saavncdn.com/artists/Billie_Eilish_20190211151539_500x500.jpg',
+    'post malone': 'https://c.saavncdn.com/artists/Post_Malone_004_20190911070147_500x500.jpg',
+    'bruno mars': 'https://c.saavncdn.com/artists/Bruno_Mars_003_20260324060413_500x500.jpg',
+    'coldplay': 'https://c.saavncdn.com/artists/Coldplay_002_20241003070447_500x500.jpg',
+    'eminem': 'https://c.saavncdn.com/artists/Eminem_003_20240403152835_500x500.jpg',
     'imagine dragons': 'https://c.saavncdn.com/artists/Imagine_Dragons_002_20200227074955_500x500.jpg',
     'karan aujla': 'https://c.saavncdn.com/artists/Karan_Aujla_005_20260925061936_500x500.jpg',
     'diljit dosanjh': 'https://c.saavncdn.com/artists/Diljit_Dosanjh_005_20231025073054_500x500.jpg',
     'sidhu moose wala': 'https://c.saavncdn.com/artists/Sidhu_Moose_Wala_004_20250617183705_500x500.jpg',
     'shubh': 'https://c.saavncdn.com/artists/Shubh_000_20220921112507_500x500.jpg',
-    'ap dhillon': 'https://c.saavncdn.com/artists/AP_Dhillon_003_20230818113429_500x500.jpg',
-    'amrit maan': 'https://c.saavncdn.com/artists/Amrit_Maan_003_20220317070337_500x500.jpg',
-    'b praak': 'https://c.saavncdn.com/artists/B_Praak_004_20210709082725_500x500.jpg',
-    'jassie gill': 'https://c.saavncdn.com/artists/Jassie_Gill_004_20220617065939_500x500.jpg',
-    'amrinder gill': 'https://c.saavncdn.com/artists/Amrinder_Gill_003_20210924082827_500x500.jpg',
+    'ap dhillon': 'https://c.saavncdn.com/artists/AP_Dhillon_004_20251023102150_500x500.jpg',
+    'amrit maan': 'https://c.saavncdn.com/artists/Amrit_Maan_004_20260925063200_500x500.jpg',
+    'b praak': 'https://c.saavncdn.com/artists/B_Praak_001_20191118112005_500x500.jpg',
+    'jassie gill': 'https://c.saavncdn.com/artists/Jassie_Gill_007_20240124121355_500x500.jpg',
+    'amrinder gill': 'https://c.saavncdn.com/artists/Amrinder_Gill_500x500.jpg',
     'arijit singh': 'https://c.saavncdn.com/artists/Arijit_Singh_004_20241118063717_500x500.jpg',
     'shreya ghoshal': 'https://c.saavncdn.com/artists/Shreya_Ghoshal_007_20241101074144_500x500.jpg',
-    'atif aslam': 'https://c.saavncdn.com/artists/Atif_Aslam_004_20220324103822_500x500.jpg',
-    'jubin nautiyal': 'https://c.saavncdn.com/artists/Jubin_Nautiyal_004_20241118063737_500x500.jpg',
-    'sonu nigam': 'https://c.saavncdn.com/artists/Sonu_Nigam_003_20200227072443_500x500.jpg',
-    'darshan raval': 'https://c.saavncdn.com/artists/Darshan_Raval_004_20230713063544_500x500.jpg',
+    'atif aslam': 'https://c.saavncdn.com/169/Monsoon-Bollywood-Hits-Hindi-2023-20230616161232-500x500.jpg',
+    'jubin nautiyal': 'https://c.saavncdn.com/artists/Jubin_Nautiyal_003_20231130204020_500x500.jpg',
+    'sonu nigam': 'https://c.saavncdn.com/artists/Sonu_Nigam_003_20260813182013_500x500.jpg',
+    'darshan raval': 'https://c.saavncdn.com/artists/Darshan_Raval_006_20250807060352_500x500.jpg',
     'cheema y': 'https://c.saavncdn.com/647/ANYWAY-Punjabi-2023-20260507164257-500x500.jpg',
-    'gur sidhu': 'https://c.saavncdn.com/artists/Gur_Sidhu_002_20220617065912_500x500.jpg',
-    'arjan dhillon': 'https://c.saavncdn.com/artists/Arjan_Dhillon_003_20231120090848_500x500.jpg',
-    'jordan sandhu': 'https://c.saavncdn.com/artists/Jordan_Sandhu_004_20220617065955_500x500.jpg',
-    'prem dhillon': 'https://c.saavncdn.com/artists/Prem_Dhillon_003_20220617070012_500x500.jpg',
+    'gur sidhu': 'https://c.saavncdn.com/artists/Gur_Sidhu_001_20230314123602_500x500.jpg',
+    'arjan dhillon': 'https://c.saavncdn.com/artists/Arjan_Dhillon_001_20260525181943_500x500.jpg',
+    'jordan sandhu': 'https://c.saavncdn.com/artists/Jordan_Sandhu_003_20230503073730_500x500.jpg',
+    'prem dhillon': 'https://c.saavncdn.com/artists/Prem_Dhillon_006_20261026111951_500x500.jpg',
     'guru randhawa': 'https://c.saavncdn.com/artists/Guru_Randhawa_005_20261026140443_500x500.jpg',
     'yo yo honey singh': 'https://c.saavncdn.com/artists/Yo_Yo_Honey_Singh_004_20260811095253_500x500.jpg',
     'badshah': 'https://c.saavncdn.com/artists/Badshah_006_20241118064015_500x500.jpg',
     'sunanda sharma': 'https://c.saavncdn.com/545/Jaani-Tera-Naa-Punjabi-2017-500x500.jpg',
     'jass manak': 'https://c.saavncdn.com/artists/Jass_Manak_001_20240119064204_500x500.jpg',
     'gippy grewal': 'https://c.saavncdn.com/artists/Gippy_Grewal_004_20191118143844_500x500.jpg',
-    'babbu maan': 'https://c.saavncdn.com/artists/Babbu_Maan_003_20200227072551_500x500.jpg',
-    'nimrat khaira': 'https://c.saavncdn.com/artists/Nimrat_Khaira_002_20200227074312_500x500.jpg',
+    'babbu maan': 'https://c.saavncdn.com/artists/Babbu_Maan_002_20241101070625_500x500.jpg',
+    'nimrat khaira': 'https://c.saavncdn.com/862/Suit-feat-Mankirt-Aulakh-Punjabi-2017-20220804114705-500x500.jpg',
   };
 
   static bool hasCuratedArtistPic(String artistName) {
@@ -310,6 +310,12 @@ class SaavnApiService {
 
   static String getCuratedArtistPic(String artistName) {
     return _artistPicMemoryCache[artistName.trim().toLowerCase()] ?? '';
+  }
+
+  static List<Map<String, dynamic>> getCuratedAlbumsForArtist(String artistName) {
+    return List<Map<String, dynamic>>.from(
+      _curatedArtistAlbums[artistName.trim().toLowerCase()] ?? [],
+    );
   }
 
   static final Map<String, List<Map<String, dynamic>>> _curatedArtistAlbums = {

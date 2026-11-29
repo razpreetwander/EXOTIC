@@ -466,18 +466,25 @@ class _SearchScreenState extends State<SearchScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: AppColors.surfaceLight,
-                          backgroundImage: artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com')
-                              ? NetworkImage(artist.imageUrl)
-                              : null,
-                          child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
-                              ? Text(
-                                  artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
-                                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
-                                )
-                              : null,
+                        Builder(
+                          builder: (context) {
+                            final artPic = SaavnApiService.hasCuratedArtistPic(artist.name)
+                                ? SaavnApiService.getCuratedArtistPic(artist.name)
+                                : (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com') ? artist.imageUrl : '');
+                            return CircleAvatar(
+                              radius: 28,
+                              backgroundColor: AppColors.surfaceLight,
+                              backgroundImage: artPic.isNotEmpty
+                                  ? NetworkImage(artPic)
+                                  : null,
+                              child: artPic.isEmpty
+                                  ? Text(
+                                      artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
+                                    )
+                                  : null,
+                            );
+                          },
                         ),
                         const SizedBox(height: 8),
                         Text(

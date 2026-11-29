@@ -102,14 +102,15 @@ jobs:
           tag_name: v1.0.0-${{ github.run_number }}
           name: Exotic Music v1.0.0 (Build ${{ github.run_number }})
           body: |
-            ### 🎵 Exotic Music App — Build ${{ github.run_number }}
-            - **Android Quick Settings & Lockscreen Media Player**: Integrated `MediaSessionCompat` for the modern Android 11-15 Quick Settings Media Carousel with seeking bar and functional playback controls.
-            - **Notification Controls Fix**: Previous, Play/Pause, and Next buttons now execute flawlessly in background via explicit package intents.
-            - **Dedicated Dark Settings Subpages**: Replaced all popup dialogs with native, full-screen dark interfaces (`#121212`) for Account, Content & Display, Privacy, Playback, Notifications, Data Saver, Streaming, and About.
-            - **Dedicated Recently Played Screen**: High contrast track list with cover art, Play All, shuffle, and clear history.
-            - **Clean App Drawer**: Profile letters, dark switch profile sheet, live broadcasts, and direct navigation.
-            - **Pure JioSaavn 320kbps Audio Engine**: 100% Free Forever • Zero Ads.
-            - **Signed Production Release**: Signed with official `exotic-music.keystore` (AAB & APK).
+            ### 🎵 Exotic Music App — Official Release v1.0.0 (Build ${{ github.run_number }})
+            - **Google Play Store Production Ready**: First release bundle (Version Code 1, Version Name 1.0.0).
+            - **Real Studio Albums**: Quick Picks direct album tile now features real, official studio albums with verified album cover art.
+            - **Dynamic Feed Refresh**: Quick Picks and recommendations shuffle dynamically across followed artists and tracks on every app launch.
+            - **Excluded Local Audio from Home**: Local offline music is separated cleanly and never intrudes into online Quick Picks or Home recents.
+            - **Library Management**: Long-press any custom playlist or followed artist to delete or unfollow with confirmation sheet.
+            - **High-Definition Artist Avatars**: Updated all artist avatars to verified live JioSaavn CDN links.
+            - **Android Quick Settings Media Carousel**: Seamless background playback with lockscreen controls and zero pauses.
+            - **Zero Ads • 100% Free**: Signed production release (`.aab` for Google Play Console and `.apk` for direct installation).
           files: |
             build/app/outputs/bundle/release/app-release.aab
             build/app/outputs/flutter-apk/app-release.apk

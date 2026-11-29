@@ -157,12 +157,12 @@ class _HomeScreenState extends State<HomeScreen> {
           {'name': 'Dua Lipa', 'image': 'https://c.saavncdn.com/artists/Dua_Lipa_004_20231120090922_500x500.jpg'},
           {'name': 'Ed Sheeran', 'image': 'https://c.saavncdn.com/artists/Ed_Sheeran_002_20250625073038_500x500.jpg'},
           {'name': 'Justin Bieber', 'image': 'https://c.saavncdn.com/artists/Justin_Bieber_005_20201127112218_500x500.jpg'},
-          {'name': 'Ariana Grande', 'image': 'https://c.saavncdn.com/artists/Ariana_Grande_002_20200227074744_500x500.jpg'},
-          {'name': 'Bruno Mars', 'image': 'https://c.saavncdn.com/artists/Bruno_Mars_002_20200227074823_500x500.jpg'},
-          {'name': 'Billie Eilish', 'image': 'https://c.saavncdn.com/artists/Billie_Eilish_003_20200227074812_500x500.jpg'},
-          {'name': 'Post Malone', 'image': 'https://c.saavncdn.com/artists/Post_Malone_002_20200227075142_500x500.jpg'},
-          {'name': 'Coldplay', 'image': 'https://c.saavncdn.com/artists/Coldplay_003_20211015114515_500x500.jpg'},
-          {'name': 'Eminem', 'image': 'https://c.saavncdn.com/artists/Eminem_002_20200227074903_500x500.jpg'},
+          {'name': 'Ariana Grande', 'image': 'https://c.saavncdn.com/artists/Ariana_Grande_007_20260616180049_500x500.jpg'},
+          {'name': 'Bruno Mars', 'image': 'https://c.saavncdn.com/artists/Bruno_Mars_003_20260324060413_500x500.jpg'},
+          {'name': 'Billie Eilish', 'image': 'https://c.saavncdn.com/artists/Billie_Eilish_20190211151539_500x500.jpg'},
+          {'name': 'Post Malone', 'image': 'https://c.saavncdn.com/artists/Post_Malone_004_20190911070147_500x500.jpg'},
+          {'name': 'Coldplay', 'image': 'https://c.saavncdn.com/artists/Coldplay_002_20241003070447_500x500.jpg'},
+          {'name': 'Eminem', 'image': 'https://c.saavncdn.com/artists/Eminem_003_20240403152835_500x500.jpg'},
           {'name': 'Imagine Dragons', 'image': 'https://c.saavncdn.com/artists/Imagine_Dragons_002_20200227074955_500x500.jpg'},
         ],
         'Punjabi': [
@@ -170,19 +170,19 @@ class _HomeScreenState extends State<HomeScreen> {
           {'name': 'Diljit Dosanjh', 'image': 'https://c.saavncdn.com/artists/Diljit_Dosanjh_005_20231025073054_500x500.jpg'},
           {'name': 'Sidhu Moose Wala', 'image': 'https://c.saavncdn.com/artists/Sidhu_Moose_Wala_004_20250617183705_500x500.jpg'},
           {'name': 'Shubh', 'image': 'https://c.saavncdn.com/artists/Shubh_000_20220921112507_500x500.jpg'},
-          {'name': 'AP Dhillon', 'image': 'https://c.saavncdn.com/artists/AP_Dhillon_003_20230818113429_500x500.jpg'},
-          {'name': 'Amrit Maan', 'image': 'https://c.saavncdn.com/artists/Amrit_Maan_003_20220317070337_500x500.jpg'},
-          {'name': 'B Praak', 'image': 'https://c.saavncdn.com/artists/B_Praak_004_20210709082725_500x500.jpg'},
-          {'name': 'Jassie Gill', 'image': 'https://c.saavncdn.com/artists/Jassie_Gill_004_20220617065939_500x500.jpg'},
-          {'name': 'Amrinder Gill', 'image': 'https://c.saavncdn.com/artists/Amrinder_Gill_003_20210924082827_500x500.jpg'},
+          {'name': 'AP Dhillon', 'image': 'https://c.saavncdn.com/artists/AP_Dhillon_004_20251023102150_500x500.jpg'},
+          {'name': 'Amrit Maan', 'image': 'https://c.saavncdn.com/artists/Amrit_Maan_004_20260925063200_500x500.jpg'},
+          {'name': 'B Praak', 'image': 'https://c.saavncdn.com/artists/B_Praak_001_20191118112005_500x500.jpg'},
+          {'name': 'Jassie Gill', 'image': 'https://c.saavncdn.com/artists/Jassie_Gill_007_20240124121355_500x500.jpg'},
+          {'name': 'Amrinder Gill', 'image': 'https://c.saavncdn.com/artists/Amrinder_Gill_500x500.jpg'},
         ],
         'Hindi': [
           {'name': 'Arijit Singh', 'image': 'https://c.saavncdn.com/artists/Arijit_Singh_004_20241118063717_500x500.jpg'},
           {'name': 'Shreya Ghoshal', 'image': 'https://c.saavncdn.com/artists/Shreya_Ghoshal_007_20241101074144_500x500.jpg'},
-          {'name': 'Atif Aslam', 'image': 'https://c.saavncdn.com/artists/Atif_Aslam_004_20220324103822_500x500.jpg'},
-          {'name': 'Jubin Nautiyal', 'image': 'https://c.saavncdn.com/artists/Jubin_Nautiyal_004_20241118063737_500x500.jpg'},
-          {'name': 'Sonu Nigam', 'image': 'https://c.saavncdn.com/artists/Sonu_Nigam_003_20200227072443_500x500.jpg'},
-          {'name': 'Darshan Raval', 'image': 'https://c.saavncdn.com/artists/Darshan_Raval_004_20230713063544_500x500.jpg'},
+          {'name': 'Atif Aslam', 'image': 'https://c.saavncdn.com/169/Monsoon-Bollywood-Hits-Hindi-2023-20230616161232-500x500.jpg'},
+          {'name': 'Jubin Nautiyal', 'image': 'https://c.saavncdn.com/artists/Jubin_Nautiyal_003_20231130204020_500x500.jpg'},
+          {'name': 'Sonu Nigam', 'image': 'https://c.saavncdn.com/artists/Sonu_Nigam_003_20260813182013_500x500.jpg'},
+          {'name': 'Darshan Raval', 'image': 'https://c.saavncdn.com/artists/Darshan_Raval_006_20250807060352_500x500.jpg'},
           {'name': 'Neha Kakkar', 'image': 'https://c.saavncdn.com/artists/Neha_Kakkar_006_20230720072709_500x500.jpg'},
         ],
       };
@@ -197,19 +197,24 @@ class _HomeScreenState extends State<HomeScreen> {
         final clean = name.trim();
         if (clean.isEmpty || seenFavNames.contains(clean.toLowerCase())) continue;
         seenFavNames.add(clean.toLowerCase());
-        final match = langArtists.firstWhere(
-          (a) => a['name']!.toLowerCase() == clean.toLowerCase(),
-          orElse: () => {'name': clean, 'image': ''},
-        );
-        String dp = match['image'] ?? '';
-        if (dp.isEmpty) {
-          dp = await SaavnApiService.getArtistProfilePic(clean);
+        String dp = '';
+        if (SaavnApiService.hasCuratedArtistPic(clean)) {
+          dp = SaavnApiService.getCuratedArtistPic(clean);
+        } else {
+          final match = langArtists.firstWhere(
+            (a) => a['name']!.toLowerCase() == clean.toLowerCase(),
+            orElse: () => {'name': clean, 'image': ''},
+          );
+          dp = match['image'] ?? '';
+          if (dp.isEmpty) {
+            dp = await SaavnApiService.getArtistProfilePic(clean);
+          }
         }
         favArtists.add(
           Artist(
             id: 'artist_${clean.toLowerCase().replaceAll(' ', '_')}',
             name: clean,
-            imageUrl: dp.isNotEmpty ? dp : 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400',
+            imageUrl: dp.isNotEmpty ? dp : (SaavnApiService.hasCuratedArtistPic(clean) ? SaavnApiService.getCuratedArtistPic(clean) : ''),
             bio: '$clean verified artist on EXOTIC MUSIC.',
             language: activeLanguage,
             artistType: 'Artist',
@@ -224,11 +229,14 @@ class _HomeScreenState extends State<HomeScreen> {
         final clean = a['name']!;
         if (!seenFavNames.contains(clean.toLowerCase()) && favArtists.length < 6) {
           seenFavNames.add(clean.toLowerCase());
+          final dp = SaavnApiService.hasCuratedArtistPic(clean)
+              ? SaavnApiService.getCuratedArtistPic(clean)
+              : a['image']!;
           favArtists.add(
             Artist(
               id: 'artist_${clean.toLowerCase().replaceAll(' ', '_')}',
               name: clean,
-              imageUrl: a['image']!,
+              imageUrl: dp,
               bio: '$clean verified artist on EXOTIC MUSIC.',
               language: activeLanguage,
               artistType: 'Artist',
@@ -259,12 +267,13 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
 
-      // 3. Pick MULTIPLE distinct artists so NO single artist dominates!
-      final String artist1 = allUserArtistNames[0 % allUserArtistNames.length];
-      final String artist2 = allUserArtistNames.length > 1 ? allUserArtistNames[1 % allUserArtistNames.length] : (langArtists.length > 1 ? langArtists[1]['name']! : artist1);
-      final String artist3 = allUserArtistNames.length > 2 ? allUserArtistNames[2 % allUserArtistNames.length] : (langArtists.length > 2 ? langArtists[2]['name']! : artist1);
-      final String artist4 = allUserArtistNames.length > 3 ? allUserArtistNames[3 % allUserArtistNames.length] : (langArtists.length > 3 ? langArtists[3]['name']! : artist2);
-      final String artist5 = allUserArtistNames.length > 4 ? allUserArtistNames[4 % allUserArtistNames.length] : (langArtists.length > 4 ? langArtists[4]['name']! : artist3);
+      // 3. Pick MULTIPLE distinct artists dynamically so NO single artist dominates!
+      final shuffledArtists = List<String>.from(allUserArtistNames)..shuffle();
+      final String artist1 = shuffledArtists[0 % shuffledArtists.length];
+      final String artist2 = shuffledArtists.length > 1 ? shuffledArtists[1 % shuffledArtists.length] : (langArtists.length > 1 ? langArtists[1]['name']! : artist1);
+      final String artist3 = shuffledArtists.length > 2 ? shuffledArtists[2 % shuffledArtists.length] : (langArtists.length > 2 ? langArtists[2]['name']! : artist1);
+      final String artist4 = shuffledArtists.length > 3 ? shuffledArtists[3 % shuffledArtists.length] : (langArtists.length > 3 ? langArtists[3]['name']! : artist2);
+      final String artist5 = shuffledArtists.length > 4 ? shuffledArtists[4 % shuffledArtists.length] : (langArtists.length > 4 ? langArtists[4]['name']! : artist3);
 
       _lang1Name = activeLanguage;
       _primaryArtistName = artist1;
@@ -298,14 +307,14 @@ class _HomeScreenState extends State<HomeScreen> {
         queryStarted = 'Raataan Lambiyan';
       }
 
-      // Parallel fetch for all music sections with MULTI-ARTIST diversity
+      // Parallel fetch for all music sections with MULTI-ARTIST diversity & REAL clean albums
       final artist1SongsFuture = SaavnApiService.searchSongs(artist1, limit: 14);
       final artist2SongsFuture = SaavnApiService.searchSongs(artist2, limit: 14);
       final artist3SongsFuture = SaavnApiService.searchSongs(artist3, limit: 14);
       final artist4SongsFuture = SaavnApiService.searchSongs(artist4, limit: 14);
       final artist5SongsFuture = SaavnApiService.searchSongs(artist5, limit: 14);
-      final albumsFuture = SaavnApiService.searchAlbums(artist1, limit: 8);
-      final albums2Future = SaavnApiService.searchAlbums(artist2, limit: 8);
+      final albumsFuture = SaavnApiService.getCleanArtistAlbums(artist1, limit: 10);
+      final albums2Future = SaavnApiService.getCleanArtistAlbums(artist2, limit: 10);
       final recommendedTodayFuture = SaavnApiService.searchSongs(queryToday, limit: 14);
       final toGetStartedFuture = SaavnApiService.searchSongs(queryStarted, limit: 14);
       final trendingFuture = SaavnApiService.searchSongs(queryTrending, limit: 14);
@@ -345,18 +354,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // =========================================================================
       // DIVERSE 10-ITEM QUICK PICKS BUILDER
-      // - 4 from Liked / Playlists
-      // - 2 from Recents
+      // - 4 from Liked / Playlists (Online only)
+      // - 2 from Recents (Online only)
       // - 2-3 from different followed artists (NO single artist monopoly!)
-      // - 1 DIRECT Artist card
-      // - 1 DIRECT Album/EP card
+      // - 1 DIRECT Artist card (real artist photo)
+      // - 1 DIRECT Album/EP card (real studio album artwork, no dummy pics!)
       // =========================================================================
       final Set<String> seenQuickIds = {};
 
-      // 1. Liked & Playlists (Target: 4)
+      // 1. Liked & Playlists (Target: 4) - ONLINE ONLY
       final List<Song> likedAndPlaylistSongs = [
-        ...library.likedSongs,
-        ...library.userPlaylists.expand((p) => p.songs),
+        ...library.likedSongs.where((s) => !s.isLocal),
+        ...library.userPlaylists.expand((p) => p.songs).where((s) => !s.isLocal),
       ];
       final List<Song> uniqueLiked = [];
       for (final s in likedAndPlaylistSongs) {
@@ -368,9 +377,10 @@ class _HomeScreenState extends State<HomeScreen> {
       uniqueLiked.shuffle();
       final selectedLiked = uniqueLiked.take(4).toList();
 
-      // 2. Recent songs (Target: 2)
+      // 2. Recent songs (Target: 2) - STRICTLY EXCLUDE LOCAL SONGS
       final List<Song> pickRecents = [];
       for (final s in library.recentlyPlayed) {
+        if (s.isLocal) continue; // NEVER show local songs on Home Quick Picks
         if (!seenQuickIds.contains(s.id)) {
           seenQuickIds.add(s.id);
           pickRecents.add(s);
@@ -399,13 +409,18 @@ class _HomeScreenState extends State<HomeScreen> {
         for (final s in fillers) { seenQuickIds.add(s.id); }
       }
 
-      // 4. Direct Artist (1 item)
-      final Artist directArtist = favArtists.isNotEmpty
-          ? (favArtists.length > 1 ? favArtists[1] : favArtists[0])
+      // 4. Direct Artist (1 item) - Rotate dynamically across user followed artists
+      final List<Artist> availableDirectArtists = favArtists.isNotEmpty
+          ? (List<Artist>.from(favArtists)..shuffle())
+          : [];
+      final Artist directArtist = availableDirectArtists.isNotEmpty
+          ? availableDirectArtists.first
           : Artist(
               id: 'artist_dir',
               name: artist1,
-              imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400',
+              imageUrl: SaavnApiService.getCuratedArtistPic(artist1).isNotEmpty
+                  ? SaavnApiService.getCuratedArtistPic(artist1)
+                  : 'https://c.saavncdn.com/artists/Karan_Aujla_005_20260925061936_500x500.jpg',
               bio: '$artist1 on EXOTIC MUSIC.',
               language: activeLanguage,
               artistType: 'Artist',
@@ -413,16 +428,48 @@ class _HomeScreenState extends State<HomeScreen> {
               monthlyListeners: 20000000,
             );
 
-      // 5. Direct Album/EP (1 item)
-      final Map<String, dynamic> directAlbum = allFollowedAlbums.isNotEmpty
-          ? allFollowedAlbums[0]
-          : {
-              'id': 'album_rec_1',
-              'title': '$activeLanguage Greatest Hits',
-              'artist': artist1,
-              'imageUrl': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=400',
-              'year': '2026',
-            };
+      // 5. Direct Album/EP (1 item) - Strictly real studio album with authentic artwork (NEVER dummy unsplash)
+      Map<String, dynamic> directAlbum;
+      final List<Map<String, dynamic>> realAlbumsPool = [];
+
+      for (final alb in allFollowedAlbums) {
+        final title = (alb['title'] ?? alb['name'] ?? '').toString().toLowerCase();
+        final art = (alb['artist'] ?? '').toString().toLowerCase();
+        // Skip compilations, soundtracks, or generic greatest hits
+        if (title.contains('greatest hits') ||
+            title.contains('best of') ||
+            title.contains('soundtrack') ||
+            title.contains('mashup') ||
+            art.contains('various')) {
+          continue;
+        }
+        final cover = (alb['coverUrl'] ?? alb['imageUrl'] ?? '').toString();
+        if (cover.isNotEmpty && !cover.contains('unsplash.com')) {
+          realAlbumsPool.add(alb);
+        }
+      }
+
+      if (realAlbumsPool.isEmpty) {
+        // Fallback to verified curated albums from the artists
+        final c1 = SaavnApiService.getCuratedAlbumsForArtist(artist1);
+        final c2 = SaavnApiService.getCuratedAlbumsForArtist(artist2);
+        realAlbumsPool.addAll(c1);
+        realAlbumsPool.addAll(c2);
+      }
+
+      if (realAlbumsPool.isNotEmpty) {
+        realAlbumsPool.shuffle();
+        directAlbum = realAlbumsPool.first;
+      } else {
+        final artPic = SaavnApiService.getCuratedArtistPic(artist1);
+        directAlbum = {
+          'id': 'album_studio_1',
+          'title': '$artist1 Hits',
+          'artist': artist1,
+          'coverUrl': artPic.isNotEmpty ? artPic : 'https://c.saavncdn.com/artists/Karan_Aujla_005_20260925061936_500x500.jpg',
+          'year': '2026',
+        };
+      }
 
       // Assemble EXACTLY 10 Quick Pick Items in a balanced, beautiful sequence
       final List<QuickPickEntry> constructed10Items = [];
@@ -455,11 +502,12 @@ class _HomeScreenState extends State<HomeScreen> {
         final s = selectedLiked.removeAt(0);
         constructed10Items.add(QuickPickEntry(title: s.title, subtitle: s.artist, imageUrl: s.coverUrl, song: s));
       }
-      // Slot 6: DIRECT Album/EP tile
+      // Slot 6: DIRECT Album/EP tile (Real Album Cover)
+      final String albumCover = (directAlbum['coverUrl'] ?? directAlbum['imageUrl'] ?? '').toString();
       constructed10Items.add(QuickPickEntry(
         title: directAlbum['title'] ?? 'Album',
         subtitle: 'Album • ${directAlbum['artist'] ?? ''}',
-        imageUrl: directAlbum['imageUrl'] ?? '',
+        imageUrl: albumCover,
         isAlbum: true,
         album: directAlbum,
       ));
@@ -475,8 +523,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // Recommended for Today: rich personalized playlist (15-20 tracks across user preferences & followed artists)
       final List<Song> richRecToday = [
-        ...library.likedSongs,
-        ...library.recentlyPlayed,
+        ...library.likedSongs.where((s) => !s.isLocal),
+        ...library.recentlyPlayed.where((s) => !s.isLocal),
         ...a1Songs.take(4),
         ...a2Songs.take(4),
         ...a3Songs.take(4),
@@ -809,6 +857,9 @@ class _HomeScreenState extends State<HomeScreen> {
               itemCount: _userFavoriteArtists.length,
               itemBuilder: (context, index) {
                 final artist = _userFavoriteArtists[index];
+                final artPic = SaavnApiService.hasCuratedArtistPic(artist.name)
+                    ? SaavnApiService.getCuratedArtistPic(artist.name)
+                    : (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com') ? artist.imageUrl : '');
                 return GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -824,30 +875,49 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       children: [
                         ClipOval(
-                          child: Image.network(
-                            artist.imageUrl,
-                            width: 88,
-                            height: 88,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 88,
-                              height: 88,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: AppColors.primaryGradient,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
-                                  style: const TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w900,
+                          child: artPic.isNotEmpty
+                              ? Image.network(
+                                  artPic,
+                                  width: 88,
+                                  height: 88,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    width: 88,
+                                    height: 88,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: AppColors.primaryGradient,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                                        style: const TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Container(
+                                  width: 88,
+                                  height: 88,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: AppColors.primaryGradient,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 26,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -932,39 +1002,45 @@ class _HomeScreenState extends State<HomeScreen> {
       SliverToBoxAdapter(
         child: SizedBox(
           height: 220,
-          child: (library.recentlyPlayed.isNotEmpty)
-              ? ListView.builder(
+          child: Builder(
+            builder: (context) {
+              final recentOnline = library.recentlyPlayed.where((s) => !s.isLocal).toList();
+              if (recentOnline.isNotEmpty) {
+                return ListView.builder(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: library.recentlyPlayed.length,
+                  itemCount: recentOnline.length,
                   itemBuilder: (context, index) {
-                    final s = library.recentlyPlayed[index];
+                    final s = recentOnline[index];
                     return _buildRecommendedCard(
                       type: 'HISTORY',
                       title: s.title,
                       artist: s.artist,
                       imageUrl: s.coverUrl,
-                      onTap: () => player.playSong(s, contextPlaylist: library.recentlyPlayed),
+                      onTap: () => player.playSong(s, contextPlaylist: recentOnline),
                     );
                   },
-                )
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: _recentFallback.length,
-                  itemBuilder: (context, index) {
-                    final s = _recentFallback[index];
-                    return _buildRecommendedCard(
-                      type: 'RECENT HITS',
-                      title: s.title,
-                      artist: s.artist,
-                      imageUrl: s.coverUrl,
-                      onTap: () => player.playSong(s, contextPlaylist: _recentFallback),
-                    );
-                  },
-                ),
+                );
+              }
+              return ListView.builder(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _recentFallback.length,
+                itemBuilder: (context, index) {
+                  final s = _recentFallback[index];
+                  return _buildRecommendedCard(
+                    type: 'RECENT HITS',
+                    title: s.title,
+                    artist: s.artist,
+                    imageUrl: s.coverUrl,
+                    onTap: () => player.playSong(s, contextPlaylist: _recentFallback),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
 
@@ -2281,6 +2357,9 @@ class _HomeScreenState extends State<HomeScreen> {
         itemCount: artists.length,
         itemBuilder: (context, index) {
           final artist = artists[index];
+          final artPic = SaavnApiService.hasCuratedArtistPic(artist.name)
+              ? SaavnApiService.getCuratedArtistPic(artist.name)
+              : (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com') ? artist.imageUrl : '');
           return GestureDetector(
             onTap: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => ArtistProfileScreen(artist: artist)));
@@ -2293,10 +2372,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   CircleAvatar(
                     radius: 42,
                     backgroundColor: const Color(0xFF242424),
-                    backgroundImage: (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com'))
-                        ? NetworkImage(artist.imageUrl)
+                    backgroundImage: artPic.isNotEmpty
+                        ? NetworkImage(artPic)
                         : null,
-                    child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
+                    child: artPic.isEmpty
                         ? Text(
                             artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
                             style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 24),

@@ -239,8 +239,18 @@ class MusicLibraryProvider with ChangeNotifier {
   }
 
   void removeArtist(String artistName) {
-    _userArtists.removeWhere((a) => a.name.toLowerCase() == artistName.toLowerCase().trim());
+    final clean = artistName.toLowerCase().trim();
+    _userArtists.removeWhere((a) => a.name.toLowerCase().trim() == clean);
     _savePrefs();
+    SharedPreferences.getInstance().then((prefs) {
+      final followedList = prefs.getStringList('followed_artists') ?? [];
+      followedList.removeWhere((n) => n.toLowerCase().trim() == clean);
+      prefs.setStringList('followed_artists', followedList);
+
+      final preferredList = prefs.getStringList('user_preferred_artists') ?? [];
+      preferredList.removeWhere((n) => n.toLowerCase().trim() == clean);
+      prefs.setStringList('user_preferred_artists', preferredList);
+    });
     notifyListeners();
   }
 

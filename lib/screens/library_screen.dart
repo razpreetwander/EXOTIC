@@ -12,6 +12,7 @@ import '../models/artist_model.dart';
 import 'local_music_screen.dart';
 import 'add_artist_screen.dart';
 import 'create_playlist_screen.dart';
+import '../services/saavn_api_service.dart';
 
 class LibraryScreen extends StatefulWidget {
   final VoidCallback? onOpenDrawer;
@@ -307,21 +308,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                 );
               },
+              onLongPress: () => _showDeletePlaylistSheet(context, userPl, libraryProvider),
             ),
           ),
 
         // 4. User Artists
         if (_selectedFilter == 'All' || _selectedFilter == 'Artists')
-          ...userArtists.map(
-            (artist) => ListTile(
+          ...userArtists.map((artist) {
+            final artPic = SaavnApiService.hasCuratedArtistPic(artist.name)
+                ? SaavnApiService.getCuratedArtistPic(artist.name)
+                : (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com') ? artist.imageUrl : '');
+            return ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
                 radius: 27,
                 backgroundColor: const Color(0xFF242424),
-                backgroundImage: (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com'))
-                    ? NetworkImage(artist.imageUrl)
-                    : null,
-                child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
+                backgroundImage: artPic.isNotEmpty ? NetworkImage(artPic) : null,
+                child: artPic.isEmpty
                     ? Text(
                         artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
                         style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
@@ -336,8 +339,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   MaterialPageRoute(builder: (_) => ArtistProfileScreen(artist: artist)),
                 );
               },
-            ),
-          ),
+              onLongPress: () => _showRemoveArtistSheet(context, artist, libraryProvider),
+            );
+          }),
 
         const SizedBox(height: 20),
 
@@ -468,6 +472,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ),
               );
             },
+            onLongPress: () => _showDeletePlaylistSheet(context, pl, libraryProvider),
           ),
         );
       }
@@ -476,6 +481,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     // 4. User Artists Grid Cards
     if (_selectedFilter == 'All' || _selectedFilter == 'Artists') {
       for (final artist in userArtists) {
+        final artPic = SaavnApiService.hasCuratedArtistPic(artist.name)
+            ? SaavnApiService.getCuratedArtistPic(artist.name)
+            : (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com') ? artist.imageUrl : '');
         gridCards.add(
           _buildGridItem(
             title: artist.name,
@@ -485,10 +493,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: CircleAvatar(
                 radius: 65,
                 backgroundColor: const Color(0xFF242424),
-                backgroundImage: (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com'))
-                    ? NetworkImage(artist.imageUrl)
-                    : null,
-                child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
+                backgroundImage: artPic.isNotEmpty ? NetworkImage(artPic) : null,
+                child: artPic.isEmpty
                     ? Text(
                         artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
                         style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 36),
@@ -502,6 +508,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 MaterialPageRoute(builder: (_) => ArtistProfileScreen(artist: artist)),
               );
             },
+            onLongPress: () => _showRemoveArtistSheet(context, artist, libraryProvider),
           ),
         );
       }
@@ -549,10 +556,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     required String subtitle,
     required Widget imageWidget,
     required VoidCallback onTap,
+    VoidCallback? onLongPress,
     bool isCircular = false,
   }) {
     return GestureDetector(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Column(
         crossAxisAlignment: isCircular ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
@@ -587,6 +596,200 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showRemoveArtistSheet(BuildContext context, Artist artist, MusicLibraryProvider libraryProvider) {
+    final artPic = SaavnApiService.hasCuratedArtistPic(artist.name)
+        ? SaavnApiService.getCuratedArtistPic(artist.name)
+        : (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com') ? artist.imageUrl : '');
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: const Color(0xFF2C2C2C),
+                      backgroundImage: artPic.isNotEmpty ? NetworkImage(artPic) : null,
+                      child: artPic.isEmpty
+                          ? Text(
+                              artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            artist.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Artist • Followed',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const Divider(color: Colors.white12, height: 1),
+                const SizedBox(height: 10),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 26),
+                  title: const Text(
+                    'Remove from Library',
+                    style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600, fontSize: 15),
+                  ),
+                  subtitle: const Text(
+                    'Unfollow this artist and remove from your collection',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    libraryProvider.removeArtist(artist.name);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Removed ${artist.name} from Library'),
+                        backgroundColor: const Color(0xFF282828),
+                        duration: const Duration(seconds: 2),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showDeletePlaylistSheet(BuildContext context, Playlist playlist, MusicLibraryProvider libraryProvider) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.network(
+                        playlist.coverUrl,
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 52,
+                          height: 52,
+                          color: const Color(0xFF2C2C2C),
+                          child: const Icon(Icons.queue_music, color: AppColors.primary),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            playlist.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Playlist • (${playlist.songs.length} songs)',
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const Divider(color: Colors.white12, height: 1),
+                const SizedBox(height: 10),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 26),
+                  title: const Text(
+                    'Delete Playlist',
+                    style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600, fontSize: 15),
+                  ),
+                  subtitle: const Text(
+                    'Delete this playlist and remove all saved tracks inside',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    libraryProvider.deletePlaylist(playlist);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Deleted "${playlist.title}"'),
+                        backgroundColor: const Color(0xFF282828),
+                        duration: const Duration(seconds: 2),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
