@@ -5,6 +5,7 @@ import '../providers/audio_player_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/playback_mode_sheet.dart';
 
 class RecentlyPlayedScreen extends StatelessWidget {
   const RecentlyPlayedScreen({super.key});
@@ -148,11 +149,8 @@ class RecentlyPlayedScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(8),
                         ),
                         icon: const Icon(Icons.shuffle, color: Colors.white, size: 20),
-                        tooltip: 'Shuffle',
-                        onPressed: () {
-                          final shuffled = List<Song>.from(recents)..shuffle();
-                          player.playPlaylist(shuffled, initialIndex: 0);
-                        },
+                        tooltip: 'Playback Mode',
+                        onPressed: () => PlaybackModeSheet.show(context),
                       ),
                     ],
                   ),

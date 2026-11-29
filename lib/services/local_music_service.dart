@@ -56,6 +56,9 @@ class LocalMusicService {
             final artist = map['artist']?.toString().trim() ?? 'Unknown Artist';
             final album = map['album']?.toString().trim() ?? 'Device Storage';
 
+            final contentUri = map['contentUri']?.toString() ?? '';
+            final audioPlayUri = contentUri.isNotEmpty ? contentUri : path;
+
             foundSongs.add(
               Song(
                 id: map['id']?.toString() ?? 'local_${path.hashCode}',
@@ -64,7 +67,7 @@ class LocalMusicService {
                 album: album.isNotEmpty ? album : 'Device Storage',
                 duration: Duration(milliseconds: durationMs > 0 ? durationMs : 180000),
                 coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400',
-                audioUrl: path,
+                audioUrl: audioPlayUri,
                 genre: '',
                 language: 'local',
               ),

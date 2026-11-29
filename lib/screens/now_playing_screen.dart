@@ -12,6 +12,7 @@ import '../widgets/equalizer_sheet.dart';
 import '../widgets/queue_sheet.dart';
 import '../widgets/device_picker_sheet.dart';
 import '../widgets/lyrics_studio_sheet.dart';
+import '../widgets/playback_mode_sheet.dart';
 
 class NowPlayingScreen extends StatefulWidget {
   const NowPlayingScreen({super.key});
@@ -376,11 +377,18 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                   children: [
                     IconButton(
                       icon: Icon(
-                        Icons.shuffle,
-                        color: playerProvider.isShuffle ? AppColors.primary : AppColors.textSecondary,
+                        playerProvider.isShuffle
+                            ? Icons.shuffle
+                            : (playerProvider.loopState == LoopState.loopOne
+                                ? Icons.repeat_one
+                                : (playerProvider.loopState == LoopState.loopAll ? Icons.repeat : Icons.format_list_numbered)),
+                        color: (playerProvider.isShuffle || playerProvider.loopState != LoopState.off)
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                         size: 24,
                       ),
-                      onPressed: () => playerProvider.toggleShuffle(),
+                      tooltip: 'Playback Mode (Shuffle / Sequence / Repeat)',
+                      onPressed: () => PlaybackModeSheet.show(context),
                     ),
                     IconButton(
                       icon: const Icon(Icons.skip_previous, color: AppColors.textPrimary, size: 36),

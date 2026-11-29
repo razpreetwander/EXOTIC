@@ -157,23 +157,15 @@ class _SearchScreenState extends State<SearchScreen> {
     });
 
     try {
-      final songsFuture = SaavnApiService.searchSongs('$language hits', limit: 35);
-      final artistsFuture = SaavnApiService.searchArtists(language, limit: 12);
-
-      final allSongs = await songsFuture;
-      final allArtists = await artistsFuture;
-
+      final allSongs = await SaavnApiService.searchSongs('$language hits', limit: 40);
       allSongs.shuffle();
-      allArtists.shuffle();
-
-      final random10Songs = allSongs.take(10).toList();
-      final random3Artists = allArtists.take(3).toList();
+      final randomSongs = allSongs.take(15).toList();
 
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _searchResults = random10Songs;
-        _artistResults = random3Artists;
+        _searchResults = randomSongs;
+        _artistResults = []; // Keep empty so no broken or mismatched artist cards appear
       });
     } catch (e) {
       debugPrint('Error browsing language $language: $e');

@@ -17,6 +17,29 @@ import '../theme/app_colors.dart';
 import '../widgets/app_drawer.dart';
 import 'artist_profile_screen.dart';
 import 'playlist_detail_screen.dart';
+import '../widgets/playback_mode_sheet.dart';
+
+class QuickPickEntry {
+  final String title;
+  final String? subtitle;
+  final String imageUrl;
+  final bool isArtist;
+  final bool isAlbum;
+  final Song? song;
+  final Artist? artist;
+  final Map<String, dynamic>? album;
+
+  QuickPickEntry({
+    required this.title,
+    this.subtitle,
+    required this.imageUrl,
+    this.isArtist = false,
+    this.isAlbum = false,
+    this.song,
+    this.artist,
+    this.album,
+  });
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -34,12 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoadingTab = false;
 
   // 12 Requested Dynamic Home Feed Sections (Strict User Sequence)
-  List<Song> _saavnQuickPicks = [];         // 1. QUICK PICKS FOR YOU
+  List<QuickPickEntry> _quickPickItems = []; // 10 Diverse Quick Picks (Liked, Recents, Artists, 1 Artist tile, 1 Album tile)
+  List<Song> _saavnQuickPicks = [];         // 1. QUICK PICKS FOR YOU (songs list for playback context)
   List<Artist> _userFavoriteArtists = [];   // 2. Your favourite artists
   List<Song> _recommendedForYou = [];       // 3. Recommended for you
   List<Song> _featuredReleases = [];        // 4. Featured Releases
   List<Song> _recentFallback = [];          // 5. RECENT (fallback if history empty)
   List<Map<String, dynamic>> _albumsYouLike = []; // 6. Albums you like
+  List<Map<String, dynamic>> _followedArtistsAlbums = []; // Followed artists latest releases
   List<Song> _recommendedToday = [];        // 7. Recommended for today
   List<Song> _toGetYouStarted = [];         // 8. To get you started
   List<Artist> _suggestedArtists = [];      // 9. suggested artists
@@ -213,32 +238,32 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
 
-      // 2. SUGGESTED ARTISTS BUILDER (The remaining artists for this language)
-      final List<Artist> suggested = [];
-      for (final a in langArtists) {
-        final clean = a['name']!;
-        if (!seenFavNames.contains(clean.toLowerCase())) {
-          suggested.add(
-            Artist(
-              id: 'artist_${clean.toLowerCase().replaceAll(' ', '_')}',
-              name: clean,
-              imageUrl: a['image']!,
-              bio: '$clean verified artist on EXOTIC MUSIC.',
-              language: activeLanguage,
-              artistType: 'Artist',
-              genre: 'Popular',
-              monthlyListeners: 15000000,
-            ),
-          );
+      // 2. Gather ALL user followed artists (local library + SharedPreferences + Onboarding)
+      final followedList = prefs.getStringList('followed_artists') ?? [];
+      final preferredList = prefs.getStringList('user_preferred_artists') ?? [];
+      final libraryFollowed = libraryProvider.userArtists.map((a) => a.name).toList();
+
+      final List<String> allUserArtistNames = [];
+      final Set<String> seenAll = {};
+      for (final a in [...followedList, ...libraryFollowed, ...preferredList]) {
+        final clean = a.trim();
+        if (clean.isNotEmpty && !seenAll.contains(clean.toLowerCase())) {
+          seenAll.add(clean.toLowerCase());
+          allUserArtistNames.add(clean);
+        }
+      }
+      if (allUserArtistNames.isEmpty) {
+        for (final a in langArtists) {
+          allUserArtistNames.add(a['name']!);
         }
       }
 
-      // 3. TARGETED QUERIES PER SECTION
-      final String artist1 = favArtists.isNotEmpty ? favArtists[0].name : langArtists[0]['name']!;
-      final String artist2 = favArtists.length > 1 ? favArtists[1].name : (langArtists.length > 1 ? langArtists[1]['name']! : artist1);
-      final String artist3 = favArtists.length > 2 ? favArtists[2].name : (langArtists.length > 2 ? langArtists[2]['name']! : artist1);
-      final String artist4 = langArtists.length > 3 ? langArtists[3]['name']! : artist1;
-      final String artist5 = langArtists.length > 4 ? langArtists[4]['name']! : artist2;
+      // 3. Pick MULTIPLE distinct artists so NO single artist dominates!
+      final String artist1 = allUserArtistNames[0 % allUserArtistNames.length];
+      final String artist2 = allUserArtistNames.length > 1 ? allUserArtistNames[1 % allUserArtistNames.length] : (langArtists.length > 1 ? langArtists[1]['name']! : artist1);
+      final String artist3 = allUserArtistNames.length > 2 ? allUserArtistNames[2 % allUserArtistNames.length] : (langArtists.length > 2 ? langArtists[2]['name']! : artist1);
+      final String artist4 = allUserArtistNames.length > 3 ? allUserArtistNames[3 % allUserArtistNames.length] : (langArtists.length > 3 ? langArtists[3]['name']! : artist2);
+      final String artist5 = allUserArtistNames.length > 4 ? allUserArtistNames[4 % allUserArtistNames.length] : (langArtists.length > 4 ? langArtists[4]['name']! : artist3);
 
       _lang1Name = activeLanguage;
       _primaryArtistName = artist1;
@@ -272,68 +297,223 @@ class _HomeScreenState extends State<HomeScreen> {
         queryStarted = 'Raataan Lambiyan';
       }
 
-      // Parallel fetch for all 10 music sections
-      final quickPicksFuture = SaavnApiService.searchSongs(artist1, limit: 12);
-      final recommendedFuture = SaavnApiService.searchSongs(artist2, limit: 12);
-      final featuredReleasesFuture = SaavnApiService.searchSongs(artist3, limit: 12);
-      final recentFallbackFuture = SaavnApiService.searchSongs(artist4, limit: 12);
+      // Parallel fetch for all music sections with MULTI-ARTIST diversity
+      final artist1SongsFuture = SaavnApiService.searchSongs(artist1, limit: 14);
+      final artist2SongsFuture = SaavnApiService.searchSongs(artist2, limit: 14);
+      final artist3SongsFuture = SaavnApiService.searchSongs(artist3, limit: 14);
+      final artist4SongsFuture = SaavnApiService.searchSongs(artist4, limit: 14);
+      final artist5SongsFuture = SaavnApiService.searchSongs(artist5, limit: 14);
       final albumsFuture = SaavnApiService.searchAlbums(artist1, limit: 8);
-      final recommendedTodayFuture = SaavnApiService.searchSongs(queryToday, limit: 12);
-      final toGetStartedFuture = SaavnApiService.searchSongs(queryStarted, limit: 12);
-      final basedOnLatestFuture = SaavnApiService.searchSongs(artist5, limit: 12);
+      final albums2Future = SaavnApiService.searchAlbums(artist2, limit: 8);
+      final recommendedTodayFuture = SaavnApiService.searchSongs(queryToday, limit: 14);
+      final toGetStartedFuture = SaavnApiService.searchSongs(queryStarted, limit: 14);
       final trendingFuture = SaavnApiService.searchSongs(queryTrending, limit: 14);
       final popularFuture = SaavnApiService.searchSongs(queryPopular, limit: 14);
 
       final results = await Future.wait([
-        quickPicksFuture,
-        recommendedFuture,
-        featuredReleasesFuture,
-        recentFallbackFuture,
+        artist1SongsFuture,
+        artist2SongsFuture,
+        artist3SongsFuture,
+        artist4SongsFuture,
+        artist5SongsFuture,
         recommendedTodayFuture,
         toGetStartedFuture,
-        basedOnLatestFuture,
         trendingFuture,
         popularFuture,
+        albumsFuture,
+        albums2Future,
       ]);
-
-      final albums = await albumsFuture;
 
       // Filter EVERY single list so ONLY songs of activeLanguage are included
       List<Song> filterPure(List<Song> raw) {
         return raw.where((s) => _isSongForLanguage(s, activeLanguage)).toList();
       }
 
-      final quickSongs = filterPure(results[0]);
-      final recSongs = filterPure(results[1]);
-      final featSongs = filterPure(results[2]);
-      final recFallback = filterPure(results[3]);
-      final recToday = filterPure(results[4]);
-      final startSongs = filterPure(results[5]);
-      final basedLatest = filterPure(results[6]);
-      final trendSongs = filterPure(results[7]);
-      final popSongs = filterPure(results[8]);
+      final a1Songs = filterPure(results[0] as List<Song>);
+      final a2Songs = filterPure(results[1] as List<Song>);
+      final a3Songs = filterPure(results[2] as List<Song>);
+      final a4Songs = filterPure(results[3] as List<Song>);
+      final a5Songs = filterPure(results[4] as List<Song>);
+      final recToday = filterPure(results[5] as List<Song>);
+      final startSongs = filterPure(results[6] as List<Song>);
+      final trendSongs = filterPure(results[7] as List<Song>);
+      final popSongs = filterPure(results[8] as List<Song>);
+      final albums1 = results[9] as List<Map<String, dynamic>>;
+      final albums2 = results[10] as List<Map<String, dynamic>>;
+      final allFollowedAlbums = [...albums1, ...albums2];
+
+      // =========================================================================
+      // DIVERSE 10-ITEM QUICK PICKS BUILDER
+      // - 4 from Liked / Playlists
+      // - 2 from Recents
+      // - 2-3 from different followed artists (NO single artist monopoly!)
+      // - 1 DIRECT Artist card
+      // - 1 DIRECT Album/EP card
+      // =========================================================================
+      final Set<String> seenQuickIds = {};
+
+      // 1. Liked & Playlists (Target: 4)
+      final List<Song> likedAndPlaylistSongs = [
+        ...libraryProvider.likedSongs,
+        ...libraryProvider.userPlaylists.expand((p) => p.songs),
+      ];
+      final List<Song> uniqueLiked = [];
+      for (final s in likedAndPlaylistSongs) {
+        if (!seenQuickIds.contains(s.id)) {
+          seenQuickIds.add(s.id);
+          uniqueLiked.add(s);
+        }
+      }
+      uniqueLiked.shuffle();
+      final selectedLiked = uniqueLiked.take(4).toList();
+
+      // 2. Recent songs (Target: 2)
+      final List<Song> pickRecents = [];
+      for (final s in libraryProvider.recentlyPlayed) {
+        if (!seenQuickIds.contains(s.id)) {
+          seenQuickIds.add(s.id);
+          pickRecents.add(s);
+        }
+      }
+      pickRecents.shuffle();
+      final selectedRecents = pickRecents.take(2).toList();
+
+      // 3. User Selected / Followed Artists Songs (from distinct artists!)
+      final List<Song> selectedArtistSongs = [];
+      final List<List<Song>> artistPools = [a1Songs, a2Songs, a3Songs, a4Songs, a5Songs];
+      for (final pool in artistPools) {
+        final avail = pool.where((s) => !seenQuickIds.contains(s.id)).toList()..shuffle();
+        if (avail.isNotEmpty) {
+          seenQuickIds.add(avail.first.id);
+          selectedArtistSongs.add(avail.first);
+        }
+      }
+
+      // If needed, fill remainder from trending / popular hits
+      final int neededSongFills = 8 - (selectedLiked.length + selectedRecents.length + selectedArtistSongs.length);
+      final List<Song> fillers = [];
+      if (neededSongFills > 0) {
+        final fillPool = [...trendSongs, ...popSongs].where((s) => !seenQuickIds.contains(s.id)).toList()..shuffle();
+        fillers.addAll(fillPool.take(neededSongFills));
+        for (final s in fillers) { seenQuickIds.add(s.id); }
+      }
+
+      // 4. Direct Artist (1 item)
+      final Artist directArtist = favArtists.isNotEmpty
+          ? (favArtists.length > 1 ? favArtists[1] : favArtists[0])
+          : (suggested.isNotEmpty ? suggested[0] : Artist(
+              id: 'artist_dir',
+              name: artist1,
+              imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400',
+              bio: '$artist1 on EXOTIC MUSIC.',
+              language: activeLanguage,
+              artistType: 'Artist',
+              genre: 'Popular',
+              monthlyListeners: 20000000,
+            ));
+
+      // 5. Direct Album/EP (1 item)
+      final Map<String, dynamic> directAlbum = allFollowedAlbums.isNotEmpty
+          ? allFollowedAlbums[0]
+          : {
+              'id': 'album_rec_1',
+              'title': '$activeLanguage Greatest Hits',
+              'artist': artist1,
+              'imageUrl': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=400',
+              'year': '2026',
+            };
+
+      // Assemble EXACTLY 10 Quick Pick Items in a balanced, beautiful sequence
+      final List<QuickPickEntry> constructed10Items = [];
+
+      // Slot 1: Liked/Playlist song
+      if (selectedLiked.isNotEmpty) {
+        final s = selectedLiked.removeAt(0);
+        constructed10Items.add(QuickPickEntry(title: s.title, subtitle: s.artist, imageUrl: s.coverUrl, song: s));
+      }
+      // Slot 2: DIRECT Artist tile
+      constructed10Items.add(QuickPickEntry(
+        title: directArtist.name,
+        subtitle: 'Artist',
+        imageUrl: directArtist.imageUrl,
+        isArtist: true,
+        artist: directArtist,
+      ));
+      // Slot 3: Recent song
+      if (selectedRecents.isNotEmpty) {
+        final s = selectedRecents.removeAt(0);
+        constructed10Items.add(QuickPickEntry(title: s.title, subtitle: s.artist, imageUrl: s.coverUrl, song: s));
+      }
+      // Slot 4: Followed Artist song
+      if (selectedArtistSongs.isNotEmpty) {
+        final s = selectedArtistSongs.removeAt(0);
+        constructed10Items.add(QuickPickEntry(title: s.title, subtitle: s.artist, imageUrl: s.coverUrl, song: s));
+      }
+      // Slot 5: Liked/Playlist song
+      if (selectedLiked.isNotEmpty) {
+        final s = selectedLiked.removeAt(0);
+        constructed10Items.add(QuickPickEntry(title: s.title, subtitle: s.artist, imageUrl: s.coverUrl, song: s));
+      }
+      // Slot 6: DIRECT Album/EP tile
+      constructed10Items.add(QuickPickEntry(
+        title: directAlbum['title'] ?? 'Album',
+        subtitle: 'Album • ${directAlbum['artist'] ?? ''}',
+        imageUrl: directAlbum['imageUrl'] ?? '',
+        isAlbum: true,
+        album: directAlbum,
+      ));
+      // Remaining 4 slots filled from Liked, Recents, Artist Songs, Fillers
+      final remainingPool = [...selectedLiked, ...selectedRecents, ...selectedArtistSongs, ...fillers];
+      for (final s in remainingPool) {
+        if (constructed10Items.length >= 10) break;
+        constructed10Items.add(QuickPickEntry(title: s.title, subtitle: s.artist, imageUrl: s.coverUrl, song: s));
+      }
+
+      // Gather song context for Quick Picks playback
+      final List<Song> quickPicksSongList = constructed10Items.where((q) => q.song != null).map((q) => q.song!).toList();
+
+      // Recommended for Today: rich personalized playlist (15-20 tracks across user preferences & followed artists)
+      final List<Song> richRecToday = [
+        ...libraryProvider.likedSongs,
+        ...libraryProvider.recentlyPlayed,
+        ...a1Songs.take(4),
+        ...a2Songs.take(4),
+        ...a3Songs.take(4),
+        ...a4Songs.take(4),
+        ...recToday,
+      ];
+      final List<Song> cleanRecToday = [];
+      final Set<String> seenRec = {};
+      for (final s in richRecToday) {
+        if (!seenRec.contains(s.id) && _isSongForLanguage(s, activeLanguage)) {
+          seenRec.add(s.id);
+          cleanRecToday.add(s);
+        }
+      }
+      cleanRecToday.shuffle();
 
       if (mounted) {
         setState(() {
           _userFavoriteArtists = favArtists;
-          if (quickSongs.isNotEmpty) _saavnQuickPicks = quickSongs;
-          if (recSongs.isNotEmpty) _recommendedForYou = recSongs;
-          if (featSongs.isNotEmpty) _featuredReleases = featSongs;
-          if (recFallback.isNotEmpty) _recentFallback = recFallback;
-          if (albums.isNotEmpty) _albumsYouLike = albums;
-          if (recToday.isNotEmpty) _recommendedToday = recToday;
-          if (startSongs.isNotEmpty) _toGetYouStarted = startSongs;
+          _quickPickItems = constructed10Items;
+          _saavnQuickPicks = quickPicksSongList.isNotEmpty ? quickPicksSongList : a1Songs;
+          _recommendedForYou = a2Songs.isNotEmpty ? a2Songs : a1Songs;
+          _featuredReleases = a3Songs.isNotEmpty ? a3Songs : a2Songs;
+          _recentFallback = a4Songs.isNotEmpty ? a4Songs : a1Songs;
+          _albumsYouLike = allFollowedAlbums;
+          _followedArtistsAlbums = allFollowedAlbums;
+          _recommendedToday = cleanRecToday.isNotEmpty ? cleanRecToday : recToday;
+          _toGetYouStarted = startSongs;
           if (suggested.isNotEmpty) _suggestedArtists = suggested;
-          if (basedLatest.isNotEmpty) _basedOnLatest = basedLatest;
-          if (trendSongs.isNotEmpty) _trendingSongs = trendSongs;
-          if (popSongs.isNotEmpty) _popularSongs = popSongs;
+          _basedOnLatest = a5Songs.isNotEmpty ? a5Songs : a3Songs;
+          _trendingSongs = trendSongs;
+          _popularSongs = popSongs;
           _isFetchingSaavn = false;
         });
       }
     } catch (e) {
       debugPrint('Error fetching JioSaavn home feed: $e');
       if (mounted) setState(() => _isFetchingSaavn = false);
-    }
   }
 
   void _onFilterTap(String filter, {String? playlistId}) {
@@ -522,7 +702,7 @@ class _HomeScreenState extends State<HomeScreen> {
     List<Album> albums,
   ) {
     return [
-      // 1. QUICK PICKS FOR YOU (Top)
+      // 1. QUICK PICKS FOR YOU (Top - 10 Rebalanced Items)
       _buildSectionTitle('QUICK PICKS FOR YOU'),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -534,16 +714,65 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSpacing: 8,
           ),
           delegate: SliverChildListDelegate(
-            _saavnQuickPicks.isNotEmpty
-                ? _saavnQuickPicks.take(8).map((song) {
-                    return _buildQuickTile(
-                      title: song.title,
-                      imageUrl: song.coverUrl,
-                      onTap: () => player.playSong(song, contextPlaylist: _saavnQuickPicks),
-                    );
+            _quickPickItems.isNotEmpty
+                ? _quickPickItems.take(10).map((item) {
+                    if (item.isArtist && item.artist != null) {
+                      return _buildQuickTile(
+                        title: item.title,
+                        subtitle: 'Artist',
+                        badge: 'Artist',
+                        imageUrl: item.imageUrl,
+                        isCircular: true,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ArtistProfileScreen(
+                                artistName: item.title,
+                                artistImageUrl: item.imageUrl,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else if (item.isAlbum && item.album != null) {
+                      final albumMap = item.album!;
+                      return _buildQuickTile(
+                        title: item.title,
+                        subtitle: item.subtitle ?? 'Album',
+                        badge: 'Album',
+                        imageUrl: item.imageUrl,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PlaylistDetailScreen(
+                                title: albumMap['name'] ?? item.title,
+                                coverUrl: albumMap['imageUrl'] ?? item.imageUrl,
+                                description: albumMap['artist'] ?? '',
+                                playlistId: albumMap['id'],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else if (item.song != null) {
+                      return _buildQuickTile(
+                        title: item.title,
+                        subtitle: item.subtitle,
+                        imageUrl: item.imageUrl,
+                        onTap: () => player.playSong(item.song!, contextPlaylist: _saavnQuickPicks),
+                      );
+                    } else {
+                      return _buildQuickTile(
+                        title: item.title,
+                        imageUrl: item.imageUrl,
+                        onTap: () {},
+                      );
+                    }
                   }).toList()
                 : List.generate(
-                    8,
+                    10,
                     (i) => Container(
                       decoration: BoxDecoration(
                         color: const Color(0xFF242424),
@@ -859,7 +1088,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================================
   List<Widget> _buildMusicTabSlivers(AudioPlayerProvider player, MusicLibraryProvider library, List<Song> songs) {
     return [
-      // 8-Card Quick Picks (Real Tracks)
+      // 10-Card Quick Picks
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverGrid(
@@ -870,16 +1099,65 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSpacing: 8,
           ),
           delegate: SliverChildListDelegate(
-            _saavnQuickPicks.isNotEmpty
-                ? _saavnQuickPicks.take(8).map((song) {
-                    return _buildQuickTile(
-                      title: song.title,
-                      imageUrl: song.coverUrl,
-                      onTap: () => player.playSong(song, contextPlaylist: _saavnQuickPicks),
-                    );
+            _quickPickItems.isNotEmpty
+                ? _quickPickItems.take(10).map((item) {
+                    if (item.isArtist && item.artist != null) {
+                      return _buildQuickTile(
+                        title: item.title,
+                        subtitle: 'Artist',
+                        badge: 'Artist',
+                        imageUrl: item.imageUrl,
+                        isCircular: true,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ArtistProfileScreen(
+                                artistName: item.title,
+                                artistImageUrl: item.imageUrl,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else if (item.isAlbum && item.album != null) {
+                      final albumMap = item.album!;
+                      return _buildQuickTile(
+                        title: item.title,
+                        subtitle: item.subtitle ?? 'Album',
+                        badge: 'Album',
+                        imageUrl: item.imageUrl,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PlaylistDetailScreen(
+                                title: albumMap['name'] ?? item.title,
+                                coverUrl: albumMap['imageUrl'] ?? item.imageUrl,
+                                description: albumMap['artist'] ?? '',
+                                playlistId: albumMap['id'],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else if (item.song != null) {
+                      return _buildQuickTile(
+                        title: item.title,
+                        subtitle: item.subtitle,
+                        imageUrl: item.imageUrl,
+                        onTap: () => player.playSong(item.song!, contextPlaylist: _saavnQuickPicks),
+                      );
+                    } else {
+                      return _buildQuickTile(
+                        title: item.title,
+                        imageUrl: item.imageUrl,
+                        onTap: () {},
+                      );
+                    }
                   }).toList()
                 : List.generate(
-                    8,
+                    10,
                     (i) => Container(
                       decoration: BoxDecoration(
                         color: const Color(0xFF242424),
@@ -891,7 +1169,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
 
-      // Recommended for Today (Real JioSaavn Trending Tracks)
+      // Recommended for Today (Personalized rich playlist)
       _buildSectionTitle('Recommended for today'),
       SliverToBoxAdapter(
         child: SizedBox(
@@ -900,29 +1178,71 @@ class _HomeScreenState extends State<HomeScreen> {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: _trendingSongs.length,
+            itemCount: _recommendedToday.length,
             itemBuilder: (context, index) {
-              final song = _trendingSongs[index];
+              final song = _recommendedToday[index];
               return _buildRecommendedCard(
-                type: 'HOT TRACK',
+                type: 'DAILY MIX',
                 title: song.title,
                 artist: song.artist,
                 imageUrl: song.coverUrl,
-                onTap: () => player.playSong(song, contextPlaylist: _trendingSongs),
+                onTap: () => player.playSong(song, contextPlaylist: _recommendedToday),
               );
             },
           ),
         ),
       ),
 
-      // Latest Releases Cards (Real Tracks)
+      // Latest Releases (Albums/EPs from user followed artists or trending)
       _buildSectionTitle('Latest releases'),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverList(
           delegate: SliverChildListDelegate(
-            _trendingSongs.isNotEmpty
-                ? _trendingSongs.take(4).map((s) {
+            _followedArtistsAlbums.isNotEmpty
+                ? _followedArtistsAlbums.take(6).map((alb) {
+                    final albTitle = alb['name'] ?? '';
+                    final albArtist = alb['artist'] ?? '';
+                    final albImg = alb['imageUrl'] ?? '';
+                    final albId = alb['id'];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildLatestReleaseCard(
+                        title: albArtist,
+                        subtitle: albTitle,
+                        trackInfo: 'Album / EP • $albArtist',
+                        imageUrl: albImg,
+                        previewText: 'View Album',
+                        onPreview: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PlaylistDetailScreen(
+                                title: albTitle,
+                                coverUrl: albImg,
+                                description: albArtist,
+                                playlistId: albId,
+                              ),
+                            ),
+                          );
+                        },
+                        onPlay: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PlaylistDetailScreen(
+                                title: albTitle,
+                                coverUrl: albImg,
+                                description: albArtist,
+                                playlistId: albId,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }).toList()
+                : _trendingSongs.take(4).map((s) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _buildLatestReleaseCard(
@@ -935,8 +1255,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onPlay: () => player.playSong(s, contextPlaylist: _trendingSongs),
                       ),
                     );
-                  }).toList()
-                : [],
+                  }).toList(),
           ),
         ),
       ),
@@ -996,9 +1315,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 10),
                     IconButton(
                       icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 24),
+                      tooltip: 'Playback Mode',
                       onPressed: () {
-                        if (!player.isShuffle) player.toggleShuffle();
-                        player.playPlaylist(_localSongs);
+                        if (!player.isPlaying) {
+                          player.playPlaylist(_localSongs);
+                        }
+                        PlaybackModeSheet.show(context);
                       },
                     ),
                   ],
@@ -1135,9 +1457,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 10),
                     IconButton(
                       icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 24),
+                      tooltip: 'Playback Mode',
                       onPressed: () {
-                        if (!player.isShuffle) player.toggleShuffle();
-                        player.playPlaylist(liked);
+                        if (!player.isPlaying) {
+                          player.playPlaylist(liked);
+                        }
+                        PlaybackModeSheet.show(context);
                       },
                     ),
                   ],
@@ -1292,9 +1617,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 10),
                     IconButton(
                       icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 24),
+                      tooltip: 'Playback Mode',
                       onPressed: () {
-                        if (!player.isShuffle) player.toggleShuffle();
-                        player.playPlaylist(songs);
+                        if (!player.isPlaying) {
+                          player.playPlaylist(songs);
+                        }
+                        PlaybackModeSheet.show(context);
                       },
                     ),
                   ],
@@ -1555,7 +1883,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildQuickTile({required String title, required String imageUrl, required VoidCallback onTap}) {
+  Widget _buildQuickTile({
+    required String title,
+    String? subtitle,
+    required String imageUrl,
+    bool isCircular = false,
+    String? badge,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1565,24 +1900,91 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-              child: Image.network(imageUrl, width: 52, height: 52, fit: BoxFit.cover),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11.5,
-                  height: 1.2,
+            if (isCircular)
+              Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: ClipOval(
+                  child: Image.network(
+                    imageUrl,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 44,
+                      height: 44,
+                      color: const Color(0xFF383838),
+                      child: const Icon(Icons.person, color: AppColors.primary, size: 24),
+                    ),
+                  ),
+                ),
+              )
+            else
+              ClipRRect(
+                borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                child: Image.network(
+                  imageUrl,
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 52,
+                    height: 52,
+                    color: const Color(0xFF383838),
+                    child: const Icon(Icons.music_note, color: Colors.white54, size: 22),
+                  ),
                 ),
               ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (badge != null)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: Text(
+                        badge.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    title,
+                    maxLines: badge != null || subtitle != null ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11.5,
+                      height: 1.2,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
+            const SizedBox(width: 6),
           ],
         ),
       ),

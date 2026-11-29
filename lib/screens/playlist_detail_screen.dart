@@ -7,6 +7,7 @@ import '../providers/music_library_provider.dart';
 import '../services/saavn_api_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/playback_mode_sheet.dart';
 
 class PlaylistDetailScreen extends StatefulWidget {
   final Playlist playlist;
@@ -169,12 +170,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                   const SizedBox(width: 12),
                   IconButton(
                     icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 26),
-                    onPressed: _songs.isNotEmpty
-                        ? () {
-                            if (!player.isShuffle) player.toggleShuffle();
-                            player.playPlaylist(_songs);
-                          }
-                        : null,
+                    tooltip: 'Playback Mode',
+                    onPressed: () => PlaybackModeSheet.show(context),
                   ),
                   const Spacer(),
                   Builder(

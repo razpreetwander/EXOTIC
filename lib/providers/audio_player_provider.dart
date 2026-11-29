@@ -136,10 +136,14 @@ class AudioPlayerProvider with ChangeNotifier {
   Future<Song> _resolveSongStream(Song song) async {
     Song playableSong = song;
 
-    // If song already has valid direct audio URL (CDN or local file), return immediately
-    if (playableSong.audioUrl.isNotEmpty &&
-        !playableSong.audioUrl.startsWith('yt_') &&
-        (playableSong.audioUrl.startsWith('http') || playableSong.audioUrl.startsWith('/'))) {
+    // If local song or already has valid direct audio URL (CDN or local file), return immediately
+    if (playableSong.id.startsWith('local_') ||
+        playableSong.audioUrl.startsWith('content://') ||
+        playableSong.audioUrl.startsWith('file://') ||
+        playableSong.audioUrl.startsWith('/') ||
+        (playableSong.audioUrl.isNotEmpty &&
+            !playableSong.audioUrl.startsWith('yt_') &&
+            playableSong.audioUrl.startsWith('http'))) {
       return playableSong;
     }
 
@@ -325,20 +329,43 @@ class AudioPlayerProvider with ChangeNotifier {
     try {
       String playUrl = url.trim();
 
-      // 1. Local Device File Playback
-      if (playUrl.startsWith('/') || playUrl.startsWith('file://')) {
+      // 1. Local Device File / Content URI Playback
+      if (currentSong?.id.startsWith('local_') == true ||
+          playUrl.startsWith('/') ||
+          playUrl.startsWith('file://') ||
+          playUrl.startsWith('content://')) {
         final cleanPath = playUrl.replaceFirst('file://', '');
-        try {
-          await _audioPlayer.stop();
-          await _audioPlayer.play(DeviceFileSource(cleanPath));
-          loadingTimeoutTimer?.cancel();
-          _isLoading = false;
-          _isPlaying = true;
-          _startSpectrumAnimation();
-          notifyListeners();
-          return;
-        } catch (e) {
-          debugPrint('DeviceFileSource error ($cleanPath): $e');
+        final localId = currentSong?.id.replaceFirst('local_', '') ?? '';
+        final contentUri = localId.isNotEmpty ? 'content://media/external/audio/media/$localId' : '';
+
+        final List<Source> sourcesToTry = [];
+        if (playUrl.startsWith('content://')) {
+          sourcesToTry.add(UrlSource(playUrl));
+          sourcesToTry.add(DeviceFileSource(playUrl));
+        }
+        if (contentUri.isNotEmpty && contentUri != playUrl) {
+          sourcesToTry.add(UrlSource(contentUri));
+          sourcesToTry.add(DeviceFileSource(contentUri));
+        }
+        if (cleanPath.startsWith('/')) {
+          sourcesToTry.add(DeviceFileSource(cleanPath));
+          sourcesToTry.add(UrlSource(cleanPath));
+        }
+
+        for (final src in sourcesToTry) {
+          try {
+            await _audioPlayer.stop();
+            await _audioPlayer.play(src);
+            loadingTimeoutTimer?.cancel();
+            _isLoading = false;
+            _isPlaying = true;
+            _startSpectrumAnimation();
+            notifyListeners();
+            debugPrint("Successfully started playing local track: $src");
+            return;
+          } catch (e) {
+            debugPrint('Local device audio error with ($src): $e');
+          }
         }
       }
 
@@ -467,6 +494,12 @@ class AudioPlayerProvider with ChangeNotifier {
 
   void toggleShuffle() {
     _isShuffle = !_isShuffle;
+    notifyListeners();
+  }
+
+  void setPlaybackMode({required bool isShuffle, required LoopState loopState}) {
+    _isShuffle = isShuffle;
+    _loopState = loopState;
     notifyListeners();
   }
 

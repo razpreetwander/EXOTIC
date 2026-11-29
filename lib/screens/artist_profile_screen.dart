@@ -10,6 +10,7 @@ import '../services/saavn_api_service.dart';
 import '../theme/app_colors.dart';
 import 'playlist_detail_screen.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/playback_mode_sheet.dart';
 
 class ArtistProfileScreen extends StatefulWidget {
   final Artist artist;
@@ -42,16 +43,18 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
   }
 
   Future<void> _loadFollowStatus() async {
+    final library = Provider.of<MusicLibraryProvider>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
     final followed = prefs.getStringList('followed_artists') ?? [];
     if (mounted) {
       setState(() {
-        _isFollowing = followed.contains(widget.artist.name);
+        _isFollowing = followed.contains(widget.artist.name) || library.isFollowingArtist(widget.artist.name);
       });
     }
   }
 
   Future<void> _toggleFollow() async {
+    final library = Provider.of<MusicLibraryProvider>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
     final followed = prefs.getStringList('followed_artists') ?? [];
     setState(() {
@@ -60,8 +63,10 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
 
     if (_isFollowing) {
       if (!followed.contains(widget.artist.name)) followed.add(widget.artist.name);
+      library.addArtist(widget.artist);
     } else {
       followed.remove(widget.artist.name);
+      library.removeArtist(widget.artist.name);
     }
     await prefs.setStringList('followed_artists', followed);
 
@@ -307,12 +312,8 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
                     ),
                     child: IconButton(
                       icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 22),
-                      onPressed: () {
-                        if (_artistSongs.isNotEmpty) {
-                          final shuffled = List<Song>.from(_artistSongs)..shuffle();
-                          player.playPlaylist(shuffled);
-                        }
-                      },
+                      tooltip: 'Playback Mode',
+                      onPressed: () => PlaybackModeSheet.show(context),
                     ),
                   ),
                   const SizedBox(width: 10),

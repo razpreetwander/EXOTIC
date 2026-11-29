@@ -664,6 +664,7 @@ class MainActivity : FlutterActivity() {
                 val size = it.getLong(sizeCol)
 
                 if (path.isNotEmpty() && size > 40000) {
+                    val contentUri = android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id).toString()
                     val item = mapOf(
                         "id" to "local_$id",
                         "title" to title,
@@ -671,6 +672,7 @@ class MainActivity : FlutterActivity() {
                         "album" to if (album.contains("<unknown>", ignoreCase = true)) "Unknown Album" else album,
                         "durationMs" to duration,
                         "path" to path,
+                        "contentUri" to contentUri,
                         "size" to size
                     )
                     audioList.add(item)
