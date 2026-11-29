@@ -124,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _isFetchingSaavn = true);
 
     try {
+      final library = Provider.of<MusicLibraryProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
       final preferredArtists = prefs.getStringList('user_preferred_artists') ?? [];
       final preferredLanguages = prefs.getStringList('user_preferred_languages') ?? [];
@@ -241,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // 2. Gather ALL user followed artists (local library + SharedPreferences + Onboarding)
       final followedList = prefs.getStringList('followed_artists') ?? [];
       final preferredList = prefs.getStringList('user_preferred_artists') ?? [];
-      final libraryFollowed = libraryProvider.userArtists.map((a) => a.name).toList();
+      final libraryFollowed = library.userArtists.map((a) => a.name).toList();
 
       final List<String> allUserArtistNames = [];
       final Set<String> seenAll = {};
@@ -354,8 +355,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // 1. Liked & Playlists (Target: 4)
       final List<Song> likedAndPlaylistSongs = [
-        ...libraryProvider.likedSongs,
-        ...libraryProvider.userPlaylists.expand((p) => p.songs),
+        ...library.likedSongs,
+        ...library.userPlaylists.expand((p) => p.songs),
       ];
       final List<Song> uniqueLiked = [];
       for (final s in likedAndPlaylistSongs) {
@@ -369,7 +370,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // 2. Recent songs (Target: 2)
       final List<Song> pickRecents = [];
-      for (final s in libraryProvider.recentlyPlayed) {
+      for (final s in library.recentlyPlayed) {
         if (!seenQuickIds.contains(s.id)) {
           seenQuickIds.add(s.id);
           pickRecents.add(s);
@@ -401,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // 4. Direct Artist (1 item)
       final Artist directArtist = favArtists.isNotEmpty
           ? (favArtists.length > 1 ? favArtists[1] : favArtists[0])
-          : (suggested.isNotEmpty ? suggested[0] : Artist(
+          : Artist(
               id: 'artist_dir',
               name: artist1,
               imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400',
@@ -410,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
               artistType: 'Artist',
               genre: 'Popular',
               monthlyListeners: 20000000,
-            ));
+            );
 
       // 5. Direct Album/EP (1 item)
       final Map<String, dynamic> directAlbum = allFollowedAlbums.isNotEmpty
@@ -474,8 +475,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // Recommended for Today: rich personalized playlist (15-20 tracks across user preferences & followed artists)
       final List<Song> richRecToday = [
-        ...libraryProvider.likedSongs,
-        ...libraryProvider.recentlyPlayed,
+        ...library.likedSongs,
+        ...library.recentlyPlayed,
         ...a1Songs.take(4),
         ...a2Songs.take(4),
         ...a3Songs.take(4),
@@ -504,7 +505,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _followedArtistsAlbums = allFollowedAlbums;
           _recommendedToday = cleanRecToday.isNotEmpty ? cleanRecToday : recToday;
           _toGetYouStarted = startSongs;
-          if (suggested.isNotEmpty) _suggestedArtists = suggested;
+          if (favArtists.isNotEmpty) _suggestedArtists = favArtists;
           _basedOnLatest = a5Songs.isNotEmpty ? a5Songs : a3Songs;
           _trendingSongs = trendSongs;
           _popularSongs = popSongs;
