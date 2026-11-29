@@ -7,6 +7,7 @@ import '../screens/recently_played_screen.dart';
 import '../providers/admin_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/notification_service.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -95,10 +96,10 @@ class AppDrawer extends StatelessWidget {
 
             const Divider(color: Colors.white10, height: 1),
 
-            // Menu Item 1: Switch / Add Profile
+            // Menu Item 1: Edit Profile
             ListTile(
-              leading: const Icon(Icons.person_add_alt, color: Colors.white, size: 24),
-              title: const Text('Switch Profile', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+              leading: const Icon(Icons.edit_outlined, color: Colors.white, size: 24),
+              title: const Text('Edit Profile', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
               subtitle: const Text('Change display username', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               onTap: () {
                 Navigator.pop(context);
@@ -123,27 +124,22 @@ class AppDrawer extends StatelessWidget {
               },
             ),
 
-            // Menu Item 3: Your Updates
+            // Menu Item 3: Our Website
             ListTile(
-              leading: const Icon(Icons.campaign_outlined, color: Colors.white, size: 24),
-              title: const Text('Your Updates', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-              subtitle: Text(
-                adminProvider.announcementMessage.isNotEmpty ? adminProvider.announcementMessage : 'No new updates',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-              ),
+              leading: const Icon(Icons.language, color: Colors.white, size: 24),
+              title: const Text('Our Website', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+              subtitle: const Text('Visit Exotic.xsupreme.world', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               onTap: () {
                 Navigator.pop(context);
-                _showUpdatesSheet(context, adminProvider);
+                NotificationService.openUrl('https://Exotic.xsupreme.world');
               },
             ),
 
-            // Menu Item 4: Settings and privacy
+            // Menu Item 4: Settings
             ListTile(
               leading: const Icon(Icons.settings_outlined, color: Colors.white, size: 24),
-              title: const Text('Settings and privacy', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-              subtitle: const Text('Account, playback, offline & quality', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              title: const Text('Settings', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+              subtitle: const Text('Playback, offline & quality', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
@@ -156,7 +152,7 @@ class AppDrawer extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                'EXOTIC Music v1.0.0\nPure JioSaavn 320kbps Audio Engine • Zero Ads',
+                'EXOTIC Music v1.0.0\nPure JioSaavn HD Audio Engine • Zero Ads',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 11, height: 1.4),
               ),
             ),
@@ -303,7 +299,7 @@ class AppDrawer extends StatelessWidget {
                 child: Text(
                   admin.announcementMessage.isNotEmpty
                       ? admin.announcementMessage
-                      : 'Welcome to EXOTIC Music! Enjoy unlimited streaming, zero advertisements, and pure 320kbps JioSaavn master audio.',
+                      : 'Welcome to EXOTIC Music! Enjoy unlimited streaming, zero advertisements, and pure HD JioSaavn master audio.',
                   style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
                 ),
               ),

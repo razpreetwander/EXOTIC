@@ -235,4 +235,17 @@ class MusicData {
     {'name': 'Hip-Hop', 'color': '0xFFEB5757'},
     {'name': 'Rock', 'color': '0xFF9B51E0'},
   ];
+
+  static final List<Map<String, String>> languages = [
+    {'name': 'Punjabi', 'color': '0xFFFF6D00'},
+    {'name': 'Hindi', 'color': '0xFFE91E63'},
+    {'name': 'English', 'color': '0xFF2D9CDB'},
+    {'name': 'Haryanvi', 'color': '0xFF8E44AD'},
+    {'name': 'Bhojpuri', 'color': '0xFF00B0FF'},
+    {'name': 'Telugu', 'color': '0xFFFF5252'},
+    {'name': 'Tamil', 'color': '0xFFFF7043'},
+    {'name': 'Urdu', 'color': '0xFF00BFA5'},
+    {'name': 'Rajasthani', 'color': '0xFFF2994A'},
+    {'name': 'Malayalam', 'color': '0xFF10B981'},
+  ];
 }

@@ -269,7 +269,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 _buildInfoRow(
                   icon: Icons.music_note,
                   title: 'Audio Bitrate',
-                  value: '320 kbps Master Quality',
+                  value: 'HD',
                 ),
                 const Divider(color: Colors.white10, height: 20),
                 _buildInfoRow(
@@ -1167,7 +1167,7 @@ class StreamingConfigurationScreen extends StatelessWidget {
   static const List<Map<String, String>> qualities = [
     {
       'title': 'Ultra HD Master Fidelity',
-      'subtitle': '320 kbps Lossless Quality • JioSaavn Direct Master Stream',
+      'subtitle': 'HD Lossless Quality • JioSaavn Direct Master Stream',
       'id': 'Ultra HD Master Fidelity',
     },
     {
@@ -1347,7 +1347,7 @@ class AboutSettingsScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _buildAboutRow('Engine', 'Pure JioSaavn 320kbps Audio Core'),
+                _buildAboutRow('Engine', 'Pure JioSaavn HD Audio Core'),
                 const Divider(color: Colors.white10, height: 20),
                 _buildAboutRow('Cost', '100% Free Forever'),
                 const Divider(color: Colors.white10, height: 20),
@@ -1377,7 +1377,7 @@ class AboutSettingsScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'EXOTIC brings you a modern, ultra-fast streaming experience tailored for worldwide music with high fidelity 320kbps audio, synchronized lyrics, customized equalization, and seamless Android media controls.',
+                  'EXOTIC brings you a modern, ultra-fast streaming experience tailored for worldwide music with high fidelity HD audio, synchronized lyrics, customized equalization, and seamless Android media controls.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
                 ),
               ],

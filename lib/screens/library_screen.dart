@@ -7,6 +7,8 @@ import '../theme/app_colors.dart';
 import 'artist_profile_screen.dart';
 import 'playlist_detail_screen.dart';
 import '../models/playlist_model.dart';
+import '../models/song_model.dart';
+import '../models/artist_model.dart';
 import 'local_music_screen.dart';
 import 'add_artist_screen.dart';
 import 'create_playlist_screen.dart';
@@ -22,7 +24,7 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   String _selectedFilter = 'All'; // 'All', 'Playlists', 'Artists'
   bool _isGridView = false;
-  String _sortBy = 'Recents';
+  String _sortBy = 'Recently Added';
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +32,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final settings = Provider.of<SettingsProvider>(context);
 
     final likedSongs = libraryProvider.likedSongs;
-    final userPlaylists = libraryProvider.userPlaylists;
-    final userArtists = libraryProvider.userArtists;
+    var userPlaylists = List<Playlist>.from(libraryProvider.userPlaylists);
+    var userArtists = List<Artist>.from(libraryProvider.userArtists);
+
+    if (_sortBy == 'Alphabetical (A-Z)' || _sortBy == 'Alphabetical') {
+      userPlaylists.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+      userArtists.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -90,7 +97,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
             const SizedBox(height: 8),
 
-            // Sort Bar: ⇅ Recents (left) + Grid View toggle icon ⊞ (right)
+            // Sort Bar: ⇅ Recents / Recently Added (left) + Grid View toggle icon ⊞ (right)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Row(
@@ -102,12 +109,24 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       children: [
                         const Icon(Icons.swap_vert, color: AppColors.textSecondary, size: 18),
                         const SizedBox(width: 6),
-                        Text('$_sortBy', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text(
+                          _sortBy,
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view, color: AppColors.textSecondary, size: 20),
+                    icon: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                      child: Icon(
+                        _isGridView ? Icons.view_list : Icons.grid_view,
+                        key: ValueKey<bool>(_isGridView),
+                        color: AppColors.textSecondary,
+                        size: 22,
+                      ),
+                    ),
                     onPressed: () {
                       setState(() {
                         _isGridView = !_isGridView;
@@ -118,203 +137,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
 
-            // Vertical Content List
+            // Main Content: Animated Switcher between List and Grid Views
             Expanded(
-              child: ListView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  // 1. Liked Songs Pinned Item (Matching Screenshot 2)
-                  if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Container(
-                        width: 54,
-                        height: 54,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          gradient: const LinearGradient(
-                            colors: [AppColors.primary, Color(0xFFE91E63)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                        child: const Icon(Icons.favorite, color: Colors.white, size: 26),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                switchInCurve: Curves.easeInOut,
+                switchOutCurve: Curves.easeInOut,
+                transitionBuilder: (Widget child, Animation<double> animation) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
+                child: _isGridView
+                    ? _buildGridView(
+                        likedSongs: likedSongs,
+                        userPlaylists: userPlaylists,
+                        userArtists: userArtists,
+                      )
+                    : _buildListView(
+                        likedSongs: likedSongs,
+                        userPlaylists: userPlaylists,
+                        userArtists: userArtists,
                       ),
-                      title: const Row(
-                        children: [
-                          Text('Liked Songs', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                        ],
-                      ),
-                      subtitle: Row(
-                        children: [
-                          const Icon(Icons.push_pin, color: AppColors.primary, size: 12),
-                          const SizedBox(width: 4),
-                          Text('Playlist • (${likedSongs.length} songs)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        ],
-                      ),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PlaylistDetailScreen(
-                              playlist: Playlist(
-                                id: 'liked_songs',
-                                title: 'Liked Songs',
-                                description: 'Your personal collection of favorite tracks',
-                                coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600',
-                                genreTag: 'FAVORITES',
-                                songs: likedSongs,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-
-                  // 1B. Local Music Pinned Item (Classified: All Songs, Artists, Albums, Favorite Local)
-                  if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Container(
-                        width: 54,
-                        height: 54,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF7A00), Color(0xFF9C27B0)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                        child: const Icon(Icons.folder_special, color: Colors.white, size: 26),
-                      ),
-                      title: const Row(
-                        children: [
-                          Text('Local Music', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                        ],
-                      ),
-                      subtitle: const Row(
-                        children: [
-                          Icon(Icons.phone_android, color: AppColors.primary, size: 12),
-                          SizedBox(width: 4),
-                          Text('Device Audio • All Songs, Artists, Albums', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        ],
-                      ),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const LocalMusicScreen(),
-                          ),
-                        );
-                      },
-                    ),
-
-                  // 2. User Created Custom Playlists (starts empty, user adds via "Add playlist")
-                  if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
-                    ...userPlaylists.map((userPl) => ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.network(
-                              userPl.coverUrl,
-                              width: 54,
-                              height: 54,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(color: AppColors.surface, child: const Icon(Icons.queue_music, color: AppColors.primary)),
-                            ),
-                          ),
-                          title: Text(userPl.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                          subtitle: Text('Custom Playlist • (${userPl.songs.length} songs)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => PlaylistDetailScreen(playlist: userPl),
-                              ),
-                            );
-                          },
-                        )),
-
-                  if (_selectedFilter == 'Playlists' && userPlaylists.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Icon(Icons.queue_music, color: Colors.white38, size: 48),
-                            SizedBox(height: 12),
-                            Text('No custom playlists yet', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-                            SizedBox(height: 6),
-                            Text('Tap "Add playlist" below to create one', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                  // 3. User Added Artists (starts empty, user adds via "Add artist")
-                  if (_selectedFilter == 'All' || _selectedFilter == 'Artists')
-                    ...userArtists.map((artist) => ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            radius: 27,
-                            backgroundColor: const Color(0xFF242424),
-                            backgroundImage: (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com'))
-                                ? NetworkImage(artist.imageUrl)
-                                : null,
-                            child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
-                                ? Text(artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
-                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18))
-                                : null,
-                          ),
-                          title: Text(artist.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                          subtitle: const Text('Artist', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => ArtistProfileScreen(artist: artist)),
-                            );
-                          },
-                        )),
-
-                  if (_selectedFilter == 'Artists' && userArtists.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Icon(Icons.people_outline, color: Colors.white38, size: 48),
-                            SizedBox(height: 12),
-                            Text('No followed artists yet', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-                            SizedBox(height: 6),
-                            Text('Tap "Add artist" below to follow your favorites', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                  const SizedBox(height: 20),
-
-                  // 4. Exactly Three Working Action Tiles
-                  _buildBottomActionTile(
-                    Icons.person_add_alt_1_outlined,
-                    'Add artist',
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddArtistScreen())),
-                  ),
-                  _buildBottomActionTile(
-                    Icons.playlist_add,
-                    'Add playlist',
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePlaylistScreen())),
-                  ),
-                  _buildBottomActionTile(
-                    Icons.file_download_outlined,
-                    'Import music',
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LocalMusicScreen())),
-                  ),
-
-                  const SizedBox(height: 100),
-                ],
               ),
             ),
           ],
@@ -350,6 +192,404 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
+  /// 1. Classic Vertical List View
+  Widget _buildListView({
+    required List<Song> likedSongs,
+    required List<Playlist> userPlaylists,
+    required List<Artist> userArtists,
+  }) {
+    return ListView(
+      key: const ValueKey('library_list_view'),
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        // 1. Liked Songs Pinned Item
+        if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, Color(0xFFE91E63)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: const Icon(Icons.favorite, color: Colors.white, size: 26),
+            ),
+            title: const Text('Liked Songs', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+            subtitle: Row(
+              children: [
+                const Icon(Icons.push_pin, color: AppColors.primary, size: 12),
+                const SizedBox(width: 4),
+                Text('Playlist • (${likedSongs.length} songs)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              ],
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PlaylistDetailScreen(
+                    playlist: Playlist(
+                      id: 'liked_songs',
+                      title: 'Liked Songs',
+                      description: 'Your personal collection of favorite tracks',
+                      coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600',
+                      genreTag: 'FAVORITES',
+                      songs: likedSongs,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+
+        // 2. Local Music Pinned Item
+        if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFF7A00), Color(0xFF9C27B0)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: const Icon(Icons.folder_special, color: Colors.white, size: 26),
+            ),
+            title: const Text('Local Music', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+            subtitle: const Row(
+              children: [
+                Icon(Icons.phone_android, color: AppColors.primary, size: 12),
+                SizedBox(width: 4),
+                Text('Device Audio • All Songs, Artists, Albums', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              ],
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const LocalMusicScreen(),
+                ),
+              );
+            },
+          ),
+
+        // 3. User Custom Playlists
+        if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
+          ...userPlaylists.map(
+            (userPl) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Image.network(
+                  userPl.coverUrl,
+                  width: 54,
+                  height: 54,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(color: AppColors.surface, child: const Icon(Icons.queue_music, color: AppColors.primary)),
+                ),
+              ),
+              title: Text(userPl.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+              subtitle: Text('Custom Playlist • (${userPl.songs.length} songs)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PlaylistDetailScreen(playlist: userPl),
+                  ),
+                );
+              },
+            ),
+          ),
+
+        // 4. User Artists
+        if (_selectedFilter == 'All' || _selectedFilter == 'Artists')
+          ...userArtists.map(
+            (artist) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                radius: 27,
+                backgroundColor: const Color(0xFF242424),
+                backgroundImage: (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com'))
+                    ? NetworkImage(artist.imageUrl)
+                    : null,
+                child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
+                    ? Text(
+                        artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
+                      )
+                    : null,
+              ),
+              title: Text(artist.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+              subtitle: const Text('Artist', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ArtistProfileScreen(artist: artist)),
+                );
+              },
+            ),
+          ),
+
+        const SizedBox(height: 20),
+
+        // 5. Action Tiles
+        _buildBottomActionTile(
+          Icons.person_add_alt_1_outlined,
+          'Add artist',
+          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddArtistScreen())),
+        ),
+        _buildBottomActionTile(
+          Icons.playlist_add,
+          'Add playlist',
+          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePlaylistScreen())),
+        ),
+        _buildBottomActionTile(
+          Icons.file_download_outlined,
+          'Import music',
+          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LocalMusicScreen())),
+        ),
+
+        const SizedBox(height: 100),
+      ],
+    );
+  }
+
+  /// 2. Grid View Layout (Spotify Style 2-Column Grid)
+  Widget _buildGridView({
+    required List<Song> likedSongs,
+    required List<Playlist> userPlaylists,
+    required List<Artist> userArtists,
+  }) {
+    List<Widget> gridCards = [];
+
+    // 1. Liked Songs Grid Card
+    if (_selectedFilter == 'All' || _selectedFilter == 'Playlists') {
+      gridCards.add(
+        _buildGridItem(
+          title: 'Liked Songs',
+          subtitle: 'Playlist • (${likedSongs.length} songs)',
+          imageWidget: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, Color(0xFFE91E63)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: const Center(
+              child: Icon(Icons.favorite, color: Colors.white, size: 48),
+            ),
+          ),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PlaylistDetailScreen(
+                  playlist: Playlist(
+                    id: 'liked_songs',
+                    title: 'Liked Songs',
+                    description: 'Your personal collection of favorite tracks',
+                    coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600',
+                    genreTag: 'FAVORITES',
+                    songs: likedSongs,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+    // 2. Local Music Grid Card
+    if (_selectedFilter == 'All' || _selectedFilter == 'Playlists') {
+      gridCards.add(
+        _buildGridItem(
+          title: 'Local Music',
+          subtitle: 'Device Audio',
+          imageWidget: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFF7A00), Color(0xFF9C27B0)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: const Center(
+              child: Icon(Icons.folder_special, color: Colors.white, size: 48),
+            ),
+          ),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const LocalMusicScreen(),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+    // 3. User Playlists Grid Cards
+    if (_selectedFilter == 'All' || _selectedFilter == 'Playlists') {
+      for (final pl in userPlaylists) {
+        gridCards.add(
+          _buildGridItem(
+            title: pl.title,
+            subtitle: 'Playlist • (${pl.songs.length} songs)',
+            imageWidget: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                pl.coverUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: AppColors.surface,
+                  child: const Center(child: Icon(Icons.queue_music, color: AppColors.primary, size: 40)),
+                ),
+              ),
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PlaylistDetailScreen(playlist: pl),
+                ),
+              );
+            },
+          ),
+        );
+      }
+    }
+
+    // 4. User Artists Grid Cards
+    if (_selectedFilter == 'All' || _selectedFilter == 'Artists') {
+      for (final artist in userArtists) {
+        gridCards.add(
+          _buildGridItem(
+            title: artist.name,
+            subtitle: 'Artist',
+            isCircular: true,
+            imageWidget: Center(
+              child: CircleAvatar(
+                radius: 65,
+                backgroundColor: const Color(0xFF242424),
+                backgroundImage: (artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com'))
+                    ? NetworkImage(artist.imageUrl)
+                    : null,
+                child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
+                    ? Text(
+                        artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 36),
+                      )
+                    : null,
+              ),
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => ArtistProfileScreen(artist: artist)),
+              );
+            },
+          ),
+        );
+      }
+    }
+
+    return ListView(
+      key: const ValueKey('library_grid_view'),
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        if (gridCards.isNotEmpty)
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 16,
+            childAspectRatio: 0.78,
+            children: gridCards,
+          ),
+        const SizedBox(height: 24),
+        // Action tiles below grid
+        _buildBottomActionTile(
+          Icons.person_add_alt_1_outlined,
+          'Add artist',
+          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddArtistScreen())),
+        ),
+        _buildBottomActionTile(
+          Icons.playlist_add,
+          'Add playlist',
+          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePlaylistScreen())),
+        ),
+        _buildBottomActionTile(
+          Icons.file_download_outlined,
+          'Import music',
+          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LocalMusicScreen())),
+        ),
+        const SizedBox(height: 100),
+      ],
+    );
+  }
+
+  Widget _buildGridItem({
+    required String title,
+    required String subtitle,
+    required Widget imageWidget,
+    required VoidCallback onTap,
+    bool isCircular = false,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: isCircular ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1.0,
+              child: imageWidget,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: isCircular ? TextAlign.center : TextAlign.start,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: isCircular ? TextAlign.center : TextAlign.start,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBottomActionTile(IconData icon, String title, VoidCallback onTap) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -380,14 +620,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
             const Text('Sort by', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 12),
             ListTile(
-              title: const Text('Recents', style: TextStyle(color: Colors.white)),
-              trailing: _sortBy == 'Recents' ? const Icon(Icons.check, color: AppColors.primary) : null,
-              onTap: () {
-                setState(() => _sortBy = 'Recents');
-                Navigator.pop(ctx);
-              },
-            ),
-            ListTile(
               title: const Text('Recently Added', style: TextStyle(color: Colors.white)),
               trailing: _sortBy == 'Recently Added' ? const Icon(Icons.check, color: AppColors.primary) : null,
               onTap: () {
@@ -397,9 +629,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             ListTile(
               title: const Text('Alphabetical (A-Z)', style: TextStyle(color: Colors.white)),
-              trailing: _sortBy == 'Alphabetical' ? const Icon(Icons.check, color: AppColors.primary) : null,
+              trailing: _sortBy.contains('Alphabetical') ? const Icon(Icons.check, color: AppColors.primary) : null,
               onTap: () {
-                setState(() => _sortBy = 'Alphabetical');
+                setState(() => _sortBy = 'Alphabetical (A-Z)');
                 Navigator.pop(ctx);
               },
             ),

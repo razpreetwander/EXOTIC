@@ -25,7 +25,6 @@ class _SearchScreenState extends State<SearchScreen> {
   bool _isLoading = false;
   List<Song> _searchResults = [];
   List<Artist> _artistResults = [];
-  String _activeGenre = 'All';
 
   List<String> _recentSearches = [];
   List<String> _favoriteArtists = [];
@@ -128,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Direct Song and Artist search from JioSaavn API (100% playable 320kbps streams)
+      // Direct Song and Artist search from JioSaavn API (100% playable HD streams)
       final saavnSongsFuture = SaavnApiService.searchSongs(cleanQuery, limit: 30);
       final saavnArtistsFuture = SaavnApiService.searchArtists(cleanQuery, limit: 8);
 
@@ -147,15 +146,38 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  void _searchByGenre(String genre) {
+  /// Browse by language: fetch 10 random songs and 2-3 random artists
+  Future<void> _browseLanguage(String language) async {
+    _searchController.text = language;
+    _saveRecentSearch(language);
     setState(() {
-      _activeGenre = genre;
-      _searchController.text = genre == 'All' ? '' : genre;
+      _isLoading = true;
+      _searchResults = [];
+      _artistResults = [];
     });
-    if (genre == 'All') {
-      setState(() => _searchResults = []);
-    } else {
-      _performSearch(genre);
+
+    try {
+      final songsFuture = SaavnApiService.searchSongs('$language hits', limit: 35);
+      final artistsFuture = SaavnApiService.searchArtists(language, limit: 12);
+
+      final allSongs = await songsFuture;
+      final allArtists = await artistsFuture;
+
+      allSongs.shuffle();
+      allArtists.shuffle();
+
+      final random10Songs = allSongs.take(10).toList();
+      final random3Artists = allArtists.take(3).toList();
+
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _searchResults = random10Songs;
+        _artistResults = random3Artists;
+      });
+    } catch (e) {
+      debugPrint('Error browsing language $language: $e');
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -213,39 +235,6 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Genre Filter Chips
-              SizedBox(
-                height: 36,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: MusicData.genres.length + 1,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final genreName = index == 0 ? 'All' : MusicData.genres[index - 1]['name']!;
-                    final isSelected = _activeGenre == genreName;
-
-                    return ChoiceChip(
-                      label: Text(genreName),
-                      selected: isSelected,
-                      selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.cardBg,
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.black : AppColors.textPrimary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        fontSize: 12,
-                      ),
-                      onSelected: (selected) {
-                        if (selected) {
-                          _searchByGenre(genreName);
-                        }
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-
               // Content Area
               Expanded(
                 child: _isLoading
@@ -269,7 +258,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView(
       physics: const BouncingScrollPhysics(),
       children: [
-        // 1. RECENT SEARCHES (Exact User History with Clear & Delete)
+        // 1. RECENT SEARCHES
         if (_recentSearches.isNotEmpty) ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -310,7 +299,7 @@ class _SearchScreenState extends State<SearchScreen> {
           const SizedBox(height: 20),
         ],
 
-        // 2. YOUR FAVORITES (Based on User Taste & Preferred Artists)
+        // 2. YOUR FAVORITES
         if (_favoriteArtists.isNotEmpty) ...[
           const Text(
             'Your favorites',
@@ -340,9 +329,9 @@ class _SearchScreenState extends State<SearchScreen> {
           const SizedBox(height: 24),
         ],
 
-        // 3. BROWSE ALL GENRES GRID
+        // 3. BROWSE BY LANGUAGE GRID
         const Text(
-          'Browse all',
+          'Browse languages',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -359,19 +348,19 @@ class _SearchScreenState extends State<SearchScreen> {
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
           ),
-          itemCount: MusicData.genres.length,
+          itemCount: MusicData.languages.length,
           itemBuilder: (context, index) {
-            final item = MusicData.genres[index];
+            final item = MusicData.languages[index];
             final String name = item['name']!;
             final Color color = Color(int.parse(item['color']!));
 
             return GestureDetector(
-              onTap: () => _searchByGenre(name),
+              onTap: () => _browseLanguage(name),
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Stack(
                   children: [
@@ -379,7 +368,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       name,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 16,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -424,138 +413,190 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
 
-    return ListView.builder(
+    return ListView(
       physics: const BouncingScrollPhysics(),
-      itemCount: results.length + (_artistResults.isNotEmpty ? 1 : 0),
-      itemBuilder: (context, index) {
-        // Top Item: Artist Channel Card if available
-        if (_artistResults.isNotEmpty && index == 0) {
-          final topArtist = _artistResults.first;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12, top: 4),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primary.withOpacity(0.4)),
+      children: [
+        // 1. FEATURED ARTISTS SECTION (2-3 random/matching artists)
+        if (_artistResults.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 12),
+            child: Row(
+              children: [
+                const Text(
+                  'Artists',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${_artistResults.length}',
+                    style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
             ),
-            child: InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ArtistProfileScreen(artist: topArtist),
-                  ),
-                );
-              },
-              child: Row(
-                children: [
-                  ClipOval(
-                    child: Image.network(
-                      topArtist.imageUrl,
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 54,
-                        height: 54,
-                        color: AppColors.surfaceLight,
-                        child: const Icon(Icons.person, color: AppColors.primary, size: 28),
+          ),
+          SizedBox(
+            height: 128,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: _artistResults.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, idx) {
+                final artist = _artistResults[idx];
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ArtistProfileScreen(artist: artist),
                       ),
+                    );
+                  },
+                  child: Container(
+                    width: 110,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white12),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                topArtist.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.verified, color: AppColors.primary, size: 16),
-                          ],
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor: AppColors.surfaceLight,
+                          backgroundImage: artist.imageUrl.isNotEmpty && !artist.imageUrl.contains('unsplash.com')
+                              ? NetworkImage(artist.imageUrl)
+                              : null,
+                          child: (artist.imageUrl.isEmpty || artist.imageUrl.contains('unsplash.com'))
+                              ? Text(
+                                  artist.name.isNotEmpty ? artist.name[0].toUpperCase() : 'A',
+                                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 18),
+                                )
+                              : null,
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Artist Channel • Tap to explore all songs & albums',
+                        const SizedBox(height: 8),
+                        Text(
+                          artist.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Artist',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios, color: AppColors.primary, size: 16),
-                ],
-              ),
+                );
+              },
             ),
-          );
-        }
+          ),
+          const SizedBox(height: 18),
+        ],
 
-        final songIndex = _artistResults.isNotEmpty ? index - 1 : index;
-        final song = results[songIndex];
-        final isCurrent = playerProvider.currentSong?.id == song.id;
+        // 2. SONGS SECTION (e.g. 10 songs)
+        if (results.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                const Text(
+                  'Songs',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white10,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${results.length}',
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...results.map((song) {
+            final isCurrent = playerProvider.currentSong?.id == song.id;
 
-        return ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 4),
-          leading: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: Image.network(
-              song.coverUrl,
-              width: 50,
-              height: 50,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                width: 50,
-                height: 50,
-                color: AppColors.surfaceLight,
-                child: const Icon(Icons.music_note, color: AppColors.textMuted),
+            return ListTile(
+              contentPadding: const EdgeInsets.symmetric(vertical: 4),
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.network(
+                  song.coverUrl,
+                  width: 50,
+                  height: 50,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 50,
+                    height: 50,
+                    color: AppColors.surfaceLight,
+                    child: const Icon(Icons.music_note, color: AppColors.textMuted),
+                  ),
+                ),
               ),
-            ),
-          ),
-          title: Text(
-            song.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: isCurrent ? AppColors.primary : AppColors.textPrimary,
-              fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
-            ),
-          ),
-          subtitle: Text(
-            '${song.artist} • ${song.album}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-          ),
-          trailing: IconButton(
-            icon: Icon(
-              libraryProvider.isLiked(song.id) ? Icons.favorite : Icons.favorite_border,
-              color: libraryProvider.isLiked(song.id) ? AppColors.primary : AppColors.textMuted,
-              size: 20,
-            ),
-            onPressed: () {
-              libraryProvider.toggleLikeSong(song);
-            },
-          ),
-          onTap: () {
-            libraryProvider.logRecentlyPlayed(song);
-            playerProvider.playSong(song, contextPlaylist: results);
-          },
-        );
-      },
+              title: Text(
+                song.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isCurrent ? AppColors.primary : AppColors.textPrimary,
+                  fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                '${song.artist} • ${song.album}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              trailing: IconButton(
+                icon: Icon(
+                  libraryProvider.isLiked(song.id) ? Icons.favorite : Icons.favorite_border,
+                  color: libraryProvider.isLiked(song.id) ? AppColors.primary : AppColors.textMuted,
+                  size: 20,
+                ),
+                onPressed: () {
+                  libraryProvider.toggleLikeSong(song);
+                },
+              ),
+              onTap: () {
+                libraryProvider.logRecentlyPlayed(song);
+                playerProvider.playSong(song, contextPlaylist: results);
+              },
+            );
+          }),
+        ],
+        const SizedBox(height: 120),
+      ],
     );
   }
 }

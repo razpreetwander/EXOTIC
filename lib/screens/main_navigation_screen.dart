@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/audio_player_provider.dart';
+import '../providers/music_library_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/mini_player.dart';
 import 'home_screen.dart';
@@ -15,6 +18,19 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final libraryProvider = Provider.of<MusicLibraryProvider>(context, listen: false);
+      final playerProvider = Provider.of<AudioPlayerProvider>(context, listen: false);
+      playerProvider.onSongPlayed = (song) {
+        libraryProvider.logRecentlyPlayed(song);
+      };
+    });
+  }
 
   final List<Widget> _screens = const [
     HomeScreen(),

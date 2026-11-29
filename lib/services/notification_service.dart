@@ -399,4 +399,12 @@ class NotificationService {
 
     return generalTemplates[random.nextInt(generalTemplates.length)];
   }
+
+  static Future<void> openUrl(String url) async {
+    try {
+      await _channel.invokeMethod('openUrl', {'url': url});
+    } catch (e) {
+      debugPrint('NotificationService.openUrl error: $e');
+    }
+  }
 }

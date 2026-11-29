@@ -551,7 +551,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Pure 320kbps Music. Unlimited & Free.',
+                  'Pure HD Music. Unlimited & Free.',
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,

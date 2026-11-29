@@ -141,6 +141,18 @@ class MainActivity : FlutterActivity() {
                     cancelNotification(id)
                     result.success(true)
                 }
+                "openUrl" -> {
+                    val url = call.argument<String>("url") ?: "https://Exotic.xsupreme.world"
+                    try {
+                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        startActivity(browserIntent)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("ERROR", e.message, null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }

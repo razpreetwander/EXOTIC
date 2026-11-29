@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/song_model.dart';
 import '../data/music_data.dart';
 import '../services/drive_engine_service.dart';
@@ -12,6 +14,8 @@ enum LoopState { off, loopAll, loopOne }
 
 class AudioPlayerProvider with ChangeNotifier {
   final AudioPlayer _audioPlayer = AudioPlayer();
+
+  void Function(Song song)? onSongPlayed;
 
   List<Song> _playlist = [];
   int _currentIndex = -1;
@@ -186,9 +190,43 @@ class AudioPlayerProvider with ChangeNotifier {
     }
     _playedSongIds.add(playableSong.id);
 
+    try {
+      onSongPlayed?.call(playableSong);
+      _saveToRecentPrefs(playableSong);
+    } catch (e) {
+      debugPrint('Error triggering recent song callback: $e');
+    }
+
     _fetchLyricsForSong(playableSong);
     _prefetchSuggestionsIfNeeded(playableSong);
     await _startAudio(playableSong.audioUrl);
+  }
+
+  Future<void> _saveToRecentPrefs(Song song) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final recentJson = prefs.getStringList('recent_songs_full_json') ?? [];
+      final List<Song> list = recentJson.map((str) {
+        try {
+          return Song.fromJson(jsonDecode(str));
+        } catch (_) {
+          return null;
+        }
+      }).whereType<Song>().toList();
+
+      list.removeWhere((s) =>
+          s.id == song.id ||
+          (s.title.toLowerCase() == song.title.toLowerCase() &&
+              s.artist.toLowerCase() == song.artist.toLowerCase()));
+      list.insert(0, song);
+      if (list.length > 30) {
+        list.removeRange(30, list.length);
+      }
+      await prefs.setStringList('recent_song_ids', list.map((s) => s.id).toList());
+      await prefs.setStringList('recent_songs_full_json', list.map((s) => jsonEncode(s.toJson())).toList());
+    } catch (e) {
+      debugPrint('Error saving recent song to prefs: $e');
+    }
   }
 
   Future<void> playSong(Song song, {List<Song>? contextPlaylist}) async {
