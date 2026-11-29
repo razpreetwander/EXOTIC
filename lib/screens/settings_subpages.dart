@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/settings_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../theme/app_colors.dart';
+import '../services/notification_service.dart';
 import '../widgets/equalizer_sheet.dart';
 import 'onboarding_screen.dart';
 
@@ -1383,9 +1384,85 @@ class AboutSettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+
+          // Official Web Portals & Policies
+          const Text(
+            'OFFICIAL WEB PORTALS & POLICIES',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFF181818),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white10),
+            ),
+            child: Column(
+              children: [
+                _buildWebTile(
+                  icon: Icons.cloud_upload_outlined,
+                  title: 'Free Music Distribution',
+                  url: 'https://exoticmusic.xsupreme.world/free-distribution.html',
+                ),
+                const Divider(color: Colors.white10, height: 1),
+                _buildWebTile(
+                  icon: Icons.language,
+                  title: 'Our Website',
+                  url: 'https://exoticmusic.xsupreme.world',
+                ),
+                const Divider(color: Colors.white10, height: 1),
+                _buildWebTile(
+                  icon: Icons.business_outlined,
+                  title: 'About Us',
+                  url: 'https://exoticmusic.xsupreme.world/about.html',
+                ),
+                const Divider(color: Colors.white10, height: 1),
+                _buildWebTile(
+                  icon: Icons.support_agent_outlined,
+                  title: 'Contact Us',
+                  url: 'https://exoticmusic.xsupreme.world/contact.html',
+                ),
+                const Divider(color: Colors.white10, height: 1),
+                _buildWebTile(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Privacy Policy',
+                  url: 'https://exoticmusic.xsupreme.world/privacy-policy.html',
+                ),
+                const Divider(color: Colors.white10, height: 1),
+                _buildWebTile(
+                  icon: Icons.description_outlined,
+                  title: 'Terms of Use',
+                  url: 'https://exoticmusic.xsupreme.world/terms.html',
+                ),
+                const Divider(color: Colors.white10, height: 1),
+                _buildWebTile(
+                  icon: Icons.delete_forever_outlined,
+                  title: 'Data & Account Deletion',
+                  url: 'https://exoticmusic.xsupreme.world/data-deletion.html',
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 40),
         ],
       ),
+    );
+  }
+
+  Widget _buildWebTile({required IconData icon, required String title, required String url}) {
+    return ListTile(
+      dense: true,
+      leading: Icon(icon, color: Colors.white70, size: 20),
+      title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+      trailing: const Icon(Icons.open_in_new, color: Colors.white38, size: 16),
+      onTap: () => NotificationService.openUrl(url),
     );
   }
 

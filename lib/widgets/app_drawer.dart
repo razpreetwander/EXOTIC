@@ -128,10 +128,10 @@ class AppDrawer extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.language, color: Colors.white, size: 24),
               title: const Text('Our Website', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-              subtitle: const Text('Visit Exotic.xsupreme.world', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              subtitle: const Text('Visit exoticmusic.xsupreme.world', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               onTap: () {
                 Navigator.pop(context);
-                NotificationService.openUrl('https://Exotic.xsupreme.world');
+                NotificationService.openUrl('https://exoticmusic.xsupreme.world');
               },
             ),
 

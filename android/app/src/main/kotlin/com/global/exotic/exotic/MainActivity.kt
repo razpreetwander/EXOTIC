@@ -154,7 +154,7 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "openUrl" -> {
-                    val url = call.argument<String>("url") ?: "https://Exotic.xsupreme.world"
+                    val url = call.argument<String>("url") ?: "https://exoticmusic.xsupreme.world"
                     try {
                         val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK

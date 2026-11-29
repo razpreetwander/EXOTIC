@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/settings_provider.dart';
+import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
 import 'onboarding_screen.dart';
 import 'settings_subpages.dart';
@@ -48,7 +49,10 @@ class SettingsScreen extends StatelessWidget {
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
+
+                  // Section 1: In-App Configuration
+                  _buildSectionHeader('PREFERENCES & PLAYBACK'),
 
                   // 1. Account Profile
                   _buildSettingTile(
@@ -76,7 +80,7 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
 
-                  // 3. About & Support
+                  // 3. About & Support (In-App)
                   _buildSettingTile(
                     icon: Icons.info_outline,
                     title: 'About and support',
@@ -87,6 +91,57 @@ class SettingsScreen extends StatelessWidget {
                         MaterialPageRoute(builder: (_) => const AboutSettingsScreen()),
                       );
                     },
+                  ),
+
+                  // Section 2: Creator & Artist Portal
+                  _buildSectionHeader('CREATOR & ARTISTS'),
+                  _buildLinkTile(
+                    icon: Icons.cloud_upload_outlined,
+                    title: 'Free Music Distribution',
+                    subtitle: 'Release your songs on EXOTIC worldwide',
+                    url: 'https://exoticmusic.xsupreme.world/free-distribution.html',
+                  ),
+
+                  // Section 3: Official Website & Support
+                  _buildSectionHeader('WEBSITE & SUPPORT'),
+                  _buildLinkTile(
+                    icon: Icons.language,
+                    title: 'Our Website',
+                    subtitle: 'exoticmusic.xsupreme.world',
+                    url: 'https://exoticmusic.xsupreme.world',
+                  ),
+                  _buildLinkTile(
+                    icon: Icons.business_outlined,
+                    title: 'About Us',
+                    subtitle: 'Our story, mission & music engineering',
+                    url: 'https://exoticmusic.xsupreme.world/about.html',
+                  ),
+                  _buildLinkTile(
+                    icon: Icons.support_agent_outlined,
+                    title: 'Contact Us',
+                    subtitle: 'Get support: owner@xsupreme.world',
+                    url: 'https://exoticmusic.xsupreme.world/contact.html',
+                  ),
+
+                  // Section 4: Legal & Policies
+                  _buildSectionHeader('LEGAL & PRIVACY'),
+                  _buildLinkTile(
+                    icon: Icons.privacy_tip_outlined,
+                    title: 'Privacy Policy',
+                    subtitle: 'User privacy & data standards',
+                    url: 'https://exoticmusic.xsupreme.world/privacy-policy.html',
+                  ),
+                  _buildLinkTile(
+                    icon: Icons.description_outlined,
+                    title: 'Terms of Use',
+                    subtitle: 'Platform terms & listening conditions',
+                    url: 'https://exoticmusic.xsupreme.world/terms.html',
+                  ),
+                  _buildLinkTile(
+                    icon: Icons.delete_forever_outlined,
+                    title: 'Data & Account Deletion',
+                    subtitle: 'Request account & personal data purge',
+                    url: 'https://exoticmusic.xsupreme.world/data-deletion.html',
                   ),
 
                   const SizedBox(height: 32),
@@ -117,6 +172,21 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 6, left: 4),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+
   Widget _buildSettingTile({
     required IconData icon,
     required String title,
@@ -124,12 +194,28 @@ class SettingsScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-      leading: Icon(icon, color: Colors.white, size: 26),
+      contentPadding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+      leading: Icon(icon, color: Colors.white, size: 24),
       title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
       subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
       trailing: const Icon(Icons.chevron_right, color: Colors.white54, size: 20),
       onTap: onTap,
+    );
+  }
+
+  Widget _buildLinkTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String url,
+  }) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+      leading: Icon(icon, color: Colors.white70, size: 24),
+      title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
+      subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+      trailing: const Icon(Icons.open_in_new, color: Colors.white38, size: 18),
+      onTap: () => NotificationService.openUrl(url),
     );
   }
 
