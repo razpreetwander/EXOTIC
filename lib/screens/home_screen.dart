@@ -11,6 +11,7 @@ import '../providers/music_library_provider.dart';
 import '../providers/admin_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/saavn_api_service.dart';
+import '../services/local_music_service.dart';
 import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_drawer.dart';
@@ -25,7 +26,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String _selectedFilter = 'All'; // 'All', 'Music', 'Podcasts', 'Audiobooks'
+  String _selectedFilter = 'All'; // 'All', 'Music', 'Local', 'Favorite', 'Playlist'
+  String? _selectedPlaylistId;
+  List<Song> _localSongs = [];
+  bool _isLoadingLocal = false;
   String _musicSubFilter = 'All'; // 'All', 'Music', 'Following', 'Podcasts'
   bool _isLoadingTab = false;
 
@@ -332,21 +336,41 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _onFilterTap(String filter) {
-    if (_selectedFilter == filter) return;
+  void _onFilterTap(String filter, {String? playlistId}) {
+    if (_selectedFilter == filter && _selectedPlaylistId == playlistId) return;
     setState(() {
       _selectedFilter = filter;
+      _selectedPlaylistId = playlistId;
       _isLoadingTab = true;
     });
 
+    if (filter == 'Local' && _localSongs.isEmpty) {
+      _loadLocalSongs();
+    }
+
     // Brief loading transition
-    Timer(const Duration(milliseconds: 200), () {
+    Timer(const Duration(milliseconds: 180), () {
       if (mounted) {
         setState(() {
           _isLoadingTab = false;
         });
       }
     });
+  }
+
+  Future<void> _loadLocalSongs() async {
+    setState(() => _isLoadingLocal = true);
+    try {
+      final songs = await LocalMusicService.scanDeviceAudioFiles();
+      if (mounted) {
+        setState(() {
+          _localSongs = songs;
+          _isLoadingLocal = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingLocal = false);
+    }
   }
 
   @override
@@ -372,11 +396,29 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Row(
                 children: [
-                  // Filter Chips: All, Music (left side)
-                  _buildFilterChip('All'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Music'),
-                  const Spacer(),
+                  // Filter Chips: All, Music, Local, Favorite + Dynamic User Playlists (left side)
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        children: [
+                          _buildFilterChip('All'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('Music'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('Local'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('Favorite'),
+                          ...libraryProvider.userPlaylists.map((pl) => Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: _buildFilterChip(pl.title, playlistId: pl.id),
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
 
                   // Circular Profile Avatar with user initial (top right, opens right endDrawer)
                   Builder(
@@ -418,6 +460,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       slivers: [
                         if (_selectedFilter == 'All') ..._buildAllTabSlivers(playerProvider, libraryProvider, adminProvider, allAppSongs, playlists, artists, albums),
                         if (_selectedFilter == 'Music') ..._buildMusicTabSlivers(playerProvider, libraryProvider, allAppSongs),
+                        if (_selectedFilter == 'Local') ..._buildLocalTabSlivers(playerProvider, libraryProvider),
+                        if (_selectedFilter == 'Favorite') ..._buildFavoriteTabSlivers(playerProvider, libraryProvider),
+                        if (_selectedFilter == 'Playlist' && _selectedPlaylistId != null) ..._buildCustomPlaylistSlivers(
+                          playerProvider,
+                          libraryProvider,
+                          libraryProvider.userPlaylists.firstWhere(
+                            (p) => p.id == _selectedPlaylistId,
+                            orElse: () => Playlist(id: '', title: 'Playlist', coverUrl: '', description: '', songs: []),
+                          ),
+                        ),
 
                         const SliverToBoxAdapter(child: SizedBox(height: 120)),
                       ],
@@ -432,10 +484,12 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================================
   // 1. FILTER CHIPS
   // =========================================================================
-  Widget _buildFilterChip(String label) {
-    final isSelected = _selectedFilter == label;
+  Widget _buildFilterChip(String label, {String? playlistId}) {
+    final isSelected = playlistId != null
+        ? (_selectedFilter == 'Playlist' && _selectedPlaylistId == playlistId)
+        : (_selectedFilter == label);
     return GestureDetector(
-      onTap: () => _onFilterTap(label),
+      onTap: () => _onFilterTap(playlistId != null ? 'Playlist' : label, playlistId: playlistId),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -805,24 +859,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================================
   List<Widget> _buildMusicTabSlivers(AudioPlayerProvider player, MusicLibraryProvider library, List<Song> songs) {
     return [
-      // Sub-Filter Chips Row (All, Music, Following, Podcasts)
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: Row(
-            children: [
-              _buildSubChip('All'),
-              const SizedBox(width: 8),
-              _buildSubChip('Music'),
-              const SizedBox(width: 8),
-              _buildSubChip('Following'),
-              const SizedBox(width: 8),
-              _buildSubChip('Podcasts'),
-            ],
-          ),
-        ),
-      ),
-
       // 8-Card Quick Picks (Real Tracks)
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -904,6 +940,444 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ];
+  }
+
+  // =========================================================================
+  // LOCAL MUSIC TAB SLIVERS
+  // =========================================================================
+  List<Widget> _buildLocalTabSlivers(AudioPlayerProvider player, MusicLibraryProvider library) {
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Local Music',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${_localSongs.length} songs on your device',
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.refresh, color: AppColors.primary, size: 24),
+                    tooltip: 'Rescan Device',
+                    onPressed: _loadLocalSongs,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (_localSongs.isNotEmpty)
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                      ),
+                      icon: const Icon(Icons.play_arrow, color: Colors.black, size: 22),
+                      label: const Text('Play All', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      onPressed: () => player.playPlaylist(_localSongs),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton(
+                      icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 24),
+                      onPressed: () {
+                        if (!player.isShuffle) player.toggleShuffle();
+                        player.playPlaylist(_localSongs);
+                      },
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (_isLoadingLocal)
+        const SliverFillRemaining(
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
+        )
+      else if (_localSongs.isEmpty)
+        SliverFillRemaining(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.folder_open, size: 54, color: AppColors.textMuted),
+                const SizedBox(height: 12),
+                const Text('No local audio files found', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  icon: const Icon(Icons.search, color: Colors.black),
+                  label: const Text('Scan Storage', style: TextStyle(fontWeight: FontWeight.bold)),
+                  onPressed: _loadLocalSongs,
+                ),
+              ],
+            ),
+          ),
+        )
+      else
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final song = _localSongs[index];
+              final isPlaying = player.currentSong?.id == song.id;
+              final isLiked = library.isLiked(song.id);
+
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                decoration: BoxDecoration(
+                  color: isPlaying ? AppColors.primary.withOpacity(0.08) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      color: const Color(0xFF282828),
+                      child: const Icon(Icons.music_note, color: AppColors.primary, size: 22),
+                    ),
+                  ),
+                  title: Text(
+                    song.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isPlaying ? AppColors.primary : Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  subtitle: Text(
+                    song.artist,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                  trailing: IconButton(
+                    icon: Icon(
+                      isLiked ? Icons.favorite : Icons.favorite_border,
+                      color: isLiked ? AppColors.primary : AppColors.textMuted,
+                      size: 20,
+                    ),
+                    onPressed: () => library.toggleLike(song),
+                  ),
+                  onTap: () => player.playSong(song, contextPlaylist: _localSongs),
+                ),
+              );
+            },
+            childCount: _localSongs.length,
+          ),
+        ),
+    ];
+  }
+
+  // =========================================================================
+  // FAVORITE SONGS TAB SLIVERS
+  // =========================================================================
+  List<Widget> _buildFavoriteTabSlivers(AudioPlayerProvider player, MusicLibraryProvider library) {
+    final liked = library.likedSongs;
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Favorite Songs',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${liked.length} songs you love',
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+              ),
+              const SizedBox(height: 14),
+              if (liked.isNotEmpty)
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                      ),
+                      icon: const Icon(Icons.play_arrow, color: Colors.black, size: 22),
+                      label: const Text('Play All', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      onPressed: () => player.playPlaylist(liked),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton(
+                      icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 24),
+                      onPressed: () {
+                        if (!player.isShuffle) player.toggleShuffle();
+                        player.playPlaylist(liked);
+                      },
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (liked.isEmpty)
+        const SliverFillRemaining(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.favorite_border, size: 54, color: AppColors.textMuted),
+                SizedBox(height: 12),
+                Text('No favorite tracks yet', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                SizedBox(height: 6),
+                Text('Tap the heart icon on any song to save it here', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              ],
+            ),
+          ),
+        )
+      else
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final song = liked[index];
+              final isPlaying = player.currentSong?.id == song.id;
+
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                decoration: BoxDecoration(
+                  color: isPlaying ? AppColors.primary.withOpacity(0.08) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.network(
+                      song.coverUrl,
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 44,
+                        height: 44,
+                        color: const Color(0xFF282828),
+                        child: const Icon(Icons.music_note, color: Colors.white54, size: 20),
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    song.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isPlaying ? AppColors.primary : Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  subtitle: Text(
+                    song.artist,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.favorite, color: AppColors.primary, size: 20),
+                    onPressed: () => library.toggleLike(song),
+                  ),
+                  onTap: () => player.playSong(song, contextPlaylist: liked),
+                ),
+              );
+            },
+            childCount: liked.length,
+          ),
+        ),
+    ];
+  }
+
+  // =========================================================================
+  // CUSTOM USER PLAYLIST TAB SLIVERS
+  // =========================================================================
+  List<Widget> _buildCustomPlaylistSlivers(AudioPlayerProvider player, MusicLibraryProvider library, Playlist playlist) {
+    final songs = playlist.songs;
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      playlist.coverUrl,
+                      width: 70,
+                      height: 70,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 70,
+                        height: 70,
+                        color: const Color(0xFF282828),
+                        child: const Icon(Icons.queue_music, color: AppColors.primary, size: 36),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          playlist.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${songs.length} tracks • ${playlist.description.isNotEmpty ? playlist.description : "Custom Playlist"}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (songs.isNotEmpty)
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                      ),
+                      icon: const Icon(Icons.play_arrow, color: Colors.black, size: 22),
+                      label: const Text('Play All', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      onPressed: () => player.playPlaylist(songs),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton(
+                      icon: const Icon(Icons.shuffle, color: AppColors.primary, size: 24),
+                      onPressed: () {
+                        if (!player.isShuffle) player.toggleShuffle();
+                        player.playPlaylist(songs);
+                      },
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (songs.isEmpty)
+        const SliverFillRemaining(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.queue_music, size: 54, color: AppColors.textMuted),
+                SizedBox(height: 12),
+                Text('No songs in this playlist yet', style: TextStyle(color: Colors.white70, fontSize: 15)),
+              ],
+            ),
+          ),
+        )
+      else
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final song = songs[index];
+              final isPlaying = player.currentSong?.id == song.id;
+              final isLiked = library.isLiked(song.id);
+
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                decoration: BoxDecoration(
+                  color: isPlaying ? AppColors.primary.withOpacity(0.08) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.network(
+                      song.coverUrl,
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 44,
+                        height: 44,
+                        color: const Color(0xFF282828),
+                        child: const Icon(Icons.music_note, color: Colors.white54, size: 20),
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    song.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isPlaying ? AppColors.primary : Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  subtitle: Text(
+                    song.artist,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                  trailing: IconButton(
+                    icon: Icon(
+                      isLiked ? Icons.favorite : Icons.favorite_border,
+                      color: isLiked ? AppColors.primary : AppColors.textMuted,
+                      size: 20,
+                    ),
+                    onPressed: () => library.toggleLike(song),
+                  ),
+                  onTap: () => player.playSong(song, contextPlaylist: songs),
+                ),
+              );
+            },
+            childCount: songs.length,
+          ),
+        ),
     ];
   }
 

@@ -177,11 +177,46 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                         : null,
                   ),
                   const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.share_outlined, color: Colors.white70, size: 22),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Sharing "${widget.playlist.title}" link...')),
+                  Builder(
+                    builder: (context) {
+                      final isSaved = library.userPlaylists.any(
+                        (p) => p.title.toLowerCase().trim() == widget.playlist.title.toLowerCase().trim(),
+                      );
+                      return IconButton(
+                        icon: Icon(
+                          isSaved ? Icons.check_circle : Icons.add_circle_outline,
+                          color: isSaved ? AppColors.primary : Colors.white70,
+                          size: 26,
+                        ),
+                        tooltip: isSaved ? 'In your Library' : 'Add to Library',
+                        onPressed: () {
+                          if (isSaved) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('"${widget.playlist.title}" is already in your library'),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            final newPlaylist = Playlist(
+                              id: 'album_saved_${DateTime.now().millisecondsSinceEpoch}',
+                              title: widget.playlist.title,
+                              description: widget.playlist.description.isNotEmpty
+                                  ? widget.playlist.description
+                                  : 'Album with ${_songs.length} tracks',
+                              coverUrl: widget.playlist.coverUrl,
+                              songs: List<Song>.from(_songs),
+                            );
+                            library.createPlaylistWithSongs(newPlaylist);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Saved "${widget.playlist.title}" to your library!'),
+                                backgroundColor: AppColors.primary,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
                       );
                     },
                   ),

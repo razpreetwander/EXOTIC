@@ -139,9 +139,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
       'image': 'https://c.saavncdn.com/artists/Shubh_000_20220921112507_500x500.jpg',
     },
     {
+      'name': 'Cheema Y',
+      'category': 'Punjabi',
+      'image': 'https://c.saavncdn.com/647/ANYWAY-Punjabi-2023-20260507164257-500x500.jpg',
+    },
+    {
       'name': 'AP Dhillon',
       'category': 'Punjabi',
       'image': 'https://c.saavncdn.com/890/Excuses-English-2021-20210930112054-500x500.jpg',
+    },
+    {
+      'name': 'Gur Sidhu',
+      'category': 'Punjabi',
+      'image': 'https://c.saavncdn.com/artists/Gur_Sidhu_002_20220617065912_500x500.jpg',
+    },
+    {
+      'name': 'Arjan Dhillon',
+      'category': 'Punjabi',
+      'image': 'https://c.saavncdn.com/artists/Arjan_Dhillon_003_20231120090848_500x500.jpg',
+    },
+    {
+      'name': 'Jordan Sandhu',
+      'category': 'Punjabi',
+      'image': 'https://c.saavncdn.com/artists/Jordan_Sandhu_004_20220617065955_500x500.jpg',
+    },
+    {
+      'name': 'Prem Dhillon',
+      'category': 'Punjabi',
+      'image': 'https://c.saavncdn.com/artists/Prem_Dhillon_003_20220617070012_500x500.jpg',
     },
     {
       'name': 'BTS',
@@ -337,45 +362,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
     setState(() => _isLoadingArtists = true);
 
     try {
-      final String query;
-      if (category == 'For You') {
-        query = _selectedLanguages.isNotEmpty ? _selectedLanguages.first : 'Trending';
-      } else if (category.toLowerCase() == 'international') {
-        query = 'English Pop';
-      } else {
-        query = category;
-      }
-
-      final saavnArtists = await SaavnApiService.searchArtists(query, limit: 20);
-
       final Set<String> seen = {};
       final List<Map<String, String>> list = [];
 
-      // 1. First add base verified artists for this category from _allArtists so verified HD portraits are preserved
-      final baseCategoryArtists = _allArtists.where((a) =>
-          category == 'For You' || a['category']?.toLowerCase() == category.toLowerCase()).toList();
+      final baseCategoryArtists = _allArtists.where((a) {
+        if (category == 'For You') {
+          if (_selectedLanguages.isEmpty) return true;
+          return _selectedLanguages.any((lang) => a['category']?.toLowerCase() == lang.toLowerCase());
+        }
+        return a['category']?.toLowerCase() == category.toLowerCase();
+      }).toList();
 
       for (final a in baseCategoryArtists) {
         final name = a['name']?.trim() ?? '';
         if (name.isNotEmpty && !seen.contains(name.toLowerCase())) {
           seen.add(name.toLowerCase());
           list.add(Map<String, String>.from(a));
-        }
-      }
-
-      // 2. Append dynamically discovered artists if they have valid portraits
-      for (final a in saavnArtists) {
-        final cleanName = a.name.trim();
-        if (cleanName.isEmpty || seen.contains(cleanName.toLowerCase())) continue;
-        seen.add(cleanName.toLowerCase());
-        final img = a.imageUrl.isNotEmpty ? a.imageUrl : '';
-        if (img.isNotEmpty && img.startsWith('http')) {
-          _artistImages[cleanName] = img;
-          list.add({
-            'name': cleanName,
-            'category': category,
-            'image': img,
-          });
         }
       }
 

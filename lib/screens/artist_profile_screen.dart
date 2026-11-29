@@ -77,42 +77,44 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
 
   Future<void> _fetchFullArtistProfile() async {
     try {
-      // If image is missing, fetch real official DP from JioSaavn
-      if (_imageUrl.isEmpty || _imageUrl.contains('unsplash.com')) {
+      // 1. If curated DP exists (e.g. Cheema Y, Karan Aujla, Diljit), use it immediately
+      if (SaavnApiService.hasCuratedArtistPic(widget.artist.name)) {
+        _imageUrl = SaavnApiService.getCuratedArtistPic(widget.artist.name);
+      } else if (_imageUrl.isEmpty || _imageUrl.contains('unsplash.com')) {
         SaavnApiService.getArtistProfilePic(widget.artist.name).then((pic) {
-          if (pic.isNotEmpty && mounted) {
+          if (pic.isNotEmpty && mounted && !SaavnApiService.hasCuratedArtistPic(widget.artist.name)) {
             setState(() => _imageUrl = pic);
           }
         });
       }
 
       String? artistId;
-      // 1. If artist.id is numeric, use it directly
+      // If artist.id is numeric, use it directly
       if (int.tryParse(widget.artist.id) != null) {
         artistId = widget.artist.id;
       } else {
-        // 2. Search artist ID by name
         artistId = await SaavnApiService.getArtistIdByName(widget.artist.name);
       }
 
       if (artistId != null && artistId.isNotEmpty) {
-        final details = await SaavnApiService.getArtistDetails(artistId);
+        final detailsFuture = SaavnApiService.getArtistDetails(artistId);
+        final cleanAlbumsFuture = SaavnApiService.getCleanArtistAlbums(widget.artist.name, artistId: artistId);
+        final details = await detailsFuture;
+        final cleanAlbums = await cleanAlbumsFuture;
+
         if (details != null && mounted) {
           final topSongs = details['topSongs'] != null ? List<Song>.from(details['topSongs']) : <Song>[];
           if (topSongs.isNotEmpty) {
             setState(() {
               _artistSongs = topSongs;
-              final albumsList = List<dynamic>.from(details['topAlbums'] ?? []);
-              albumsList.sort((a, b) {
-                final yearA = int.tryParse(a['year']?.toString() ?? '') ?? 0;
-                final yearB = int.tryParse(b['year']?.toString() ?? '') ?? 0;
-                return yearB.compareTo(yearA);
-              });
-              _topAlbums = albumsList;
+              _topAlbums = cleanAlbums;
               _singles = List<Song>.from(details['singles'] ?? []);
               _similarArtists = List<dynamic>.from(details['similarArtists'] ?? []);
-              if ((details['imageUrl'] as String?)?.isNotEmpty == true) {
-                _imageUrl = details['imageUrl'];
+              if (!SaavnApiService.hasCuratedArtistPic(widget.artist.name)) {
+                final apiImg = details['imageUrl'] as String?;
+                if (apiImg != null && apiImg.isNotEmpty && !SaavnApiService.isDummyPlaceholder(apiImg)) {
+                  _imageUrl = apiImg;
+                }
               }
               if (details['followerCount'] != null && (details['followerCount'] as num) > 0) {
                 _followerCount = (details['followerCount'] as num).toInt();
@@ -127,26 +129,23 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
         }
       }
 
-      // Universal Fast Search from JioSaavn API
+      // Universal Fast Fallback from JioSaavn API
       final saavnSongsFuture = SaavnApiService.searchSongs(widget.artist.name, limit: 30);
-      final albumsFuture = SaavnApiService.searchAlbums(widget.artist.name, limit: 8);
+      final albumsFuture = SaavnApiService.getCleanArtistAlbums(widget.artist.name, limit: 12);
       final picFuture = SaavnApiService.getArtistProfilePic(widget.artist.name);
 
       final saavnSongs = await saavnSongsFuture;
       final albums = await albumsFuture;
-      albums.sort((a, b) {
-        final yearA = int.tryParse(a['year']?.toString() ?? '') ?? 0;
-        final yearB = int.tryParse(b['year']?.toString() ?? '') ?? 0;
-        return yearB.compareTo(yearA);
-      });
       final pic = await picFuture;
 
       if (mounted) {
         setState(() {
           _artistSongs = saavnSongs;
           _topAlbums = albums;
-          if (_imageUrl.isEmpty || _imageUrl.contains('unsplash.com')) {
-            _imageUrl = pic;
+          if (!SaavnApiService.hasCuratedArtistPic(widget.artist.name)) {
+            if (_imageUrl.isEmpty || _imageUrl.contains('unsplash.com')) {
+              _imageUrl = pic;
+            }
           }
           _isLoading = false;
         });
@@ -361,10 +360,10 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
                   itemCount: _topAlbums.length,
                   itemBuilder: (context, idx) {
                     final album = _topAlbums[idx];
-                    final String title = album['name'] ?? 'Album';
+                    final String title = album['title']?.toString() ?? album['name']?.toString() ?? 'Album';
                     final String year = album['year']?.toString() ?? '';
                     final List images = album['image'] as List? ?? [];
-                    final String cover = images.isNotEmpty ? images.last['url'] : '';
+                    final String cover = album['coverUrl']?.toString() ?? (images.isNotEmpty ? images.last['url'] : '');
 
                     return GestureDetector(
                       onTap: () {

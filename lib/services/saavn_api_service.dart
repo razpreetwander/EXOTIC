@@ -266,8 +266,133 @@ class SaavnApiService {
     'jubin nautiyal': 'https://c.saavncdn.com/artists/Jubin_Nautiyal_004_20241118063737_500x500.jpg',
     'sonu nigam': 'https://c.saavncdn.com/artists/Sonu_Nigam_003_20200227072443_500x500.jpg',
     'darshan raval': 'https://c.saavncdn.com/artists/Darshan_Raval_004_20230713063544_500x500.jpg',
-    'neha kakkar': 'https://c.saavncdn.com/artists/Neha_Kakkar_006_20230720072709_500x500.jpg',
+    'cheema y': 'https://c.saavncdn.com/647/ANYWAY-Punjabi-2023-20260507164257-500x500.jpg',
+    'gur sidhu': 'https://c.saavncdn.com/artists/Gur_Sidhu_002_20220617065912_500x500.jpg',
+    'arjan dhillon': 'https://c.saavncdn.com/artists/Arjan_Dhillon_003_20231120090848_500x500.jpg',
+    'jordan sandhu': 'https://c.saavncdn.com/artists/Jordan_Sandhu_004_20220617065955_500x500.jpg',
+    'prem dhillon': 'https://c.saavncdn.com/artists/Prem_Dhillon_003_20220617070012_500x500.jpg',
+    'guru randhawa': 'https://c.saavncdn.com/artists/Guru_Randhawa_005_20261026140443_500x500.jpg',
+    'yo yo honey singh': 'https://c.saavncdn.com/artists/Yo_Yo_Honey_Singh_004_20260811095253_500x500.jpg',
+    'badshah': 'https://c.saavncdn.com/artists/Badshah_006_20241118064015_500x500.jpg',
+    'sunanda sharma': 'https://c.saavncdn.com/545/Jaani-Tera-Naa-Punjabi-2017-500x500.jpg',
+    'jass manak': 'https://c.saavncdn.com/artists/Jass_Manak_001_20240119064204_500x500.jpg',
+    'gippy grewal': 'https://c.saavncdn.com/artists/Gippy_Grewal_004_20191118143844_500x500.jpg',
+    'babbu maan': 'https://c.saavncdn.com/artists/Babbu_Maan_003_20200227072551_500x500.jpg',
+    'nimrat khaira': 'https://c.saavncdn.com/artists/Nimrat_Khaira_002_20200227074312_500x500.jpg',
   };
+
+  static bool hasCuratedArtistPic(String artistName) {
+    return _artistPicMemoryCache.containsKey(artistName.trim().toLowerCase());
+  }
+
+  static String getCuratedArtistPic(String artistName) {
+    return _artistPicMemoryCache[artistName.trim().toLowerCase()] ?? '';
+  }
+
+  /// Universal Clean Artist Albums Fetcher:
+  /// Filters out Bollywood/movie multi-composer compilation soundtracks (e.g. Saaho, Hindi Medium)
+  /// where the artist is only 1 of 4+ composers or listed under 'Various Artists'.
+  /// Retains true artist studio albums, EPs, and solo/primary releases.
+  /// Deduplicates and sorts descending by launch year.
+  static Future<List<Map<String, dynamic>>> getCleanArtistAlbums(
+    String artistName, {
+    String? artistId,
+    int limit = 20,
+  }) async {
+    final cleanName = artistName.trim().toLowerCase();
+    if (cleanName.isEmpty) return [];
+
+    final Map<String, Map<String, dynamic>> albumMap = {};
+
+    // 1. If artistId is available, inspect artist's topAlbums
+    if (artistId != null && artistId.isNotEmpty) {
+      try {
+        final details = await getArtistDetails(artistId);
+        final rawAlbums = details?['topAlbums'] as List? ?? [];
+        for (final a in rawAlbums) {
+          final title = Song.clean(a['name']?.toString() ?? a['title']?.toString() ?? '');
+          if (title.isEmpty) continue;
+
+          final artistsStr = (a['primaryArtists']?.toString() ?? a['artist']?.toString() ?? a['artists']?.toString() ?? '').toLowerCase();
+
+          // Exclude compilation soundtracks
+          if (artistsStr.contains('various artists') || artistsStr.contains('soundtrack')) {
+            continue;
+          }
+          // If artist is NOT credited in primary artists and primary artists is not empty, skip
+          if (artistsStr.isNotEmpty && !artistsStr.contains(cleanName)) {
+            continue;
+          }
+          // If 4 or more distinct composers separated by comma/&, it's a multi-composer movie soundtrack
+          final composerCount = artistsStr.split(RegExp(r'[,&/]')).where((s) => s.trim().isNotEmpty).length;
+          if (composerCount >= 4) {
+            continue;
+          }
+
+          final images = a['image'] as List? ?? [];
+          final imgUrl = images.isNotEmpty ? images.last['url']?.toString() ?? '' : '';
+
+          albumMap[title.toLowerCase()] = {
+            'id': a['id']?.toString() ?? '',
+            'title': title,
+            'artist': Song.clean(a['primaryArtists']?.toString() ?? a['artist']?.toString() ?? artistName),
+            'coverUrl': imgUrl,
+            'year': a['year']?.toString() ?? '',
+          };
+        }
+      } catch (e) {
+        debugPrint('getCleanArtistAlbums topAlbums error: $e');
+      }
+    }
+
+    // 2. Augment / Fallback via searchAlbums for this artist
+    try {
+      final searched = await searchAlbums(artistName, limit: 25);
+      for (final a in searched) {
+        final title = (a['title']?.toString() ?? '').trim();
+        if (title.isEmpty) continue;
+        final titleKey = title.toLowerCase();
+
+        final artistsStr = (a['artist']?.toString() ?? '').toLowerCase();
+
+        // Exclude compilations
+        if (artistsStr.contains('various artists') || artistsStr.contains('soundtrack')) {
+          continue;
+        }
+
+        // If artist string is specified and does NOT contain artist's name, skip
+        if (artistsStr.isNotEmpty && !artistsStr.contains(cleanName)) {
+          continue;
+        }
+
+        // Check composer count
+        final composerCount = artistsStr.split(RegExp(r'[,&/]')).where((s) => s.trim().isNotEmpty).length;
+        if (composerCount >= 4) {
+          continue;
+        }
+
+        if (!albumMap.containsKey(titleKey)) {
+          albumMap[titleKey] = a;
+        }
+      }
+    } catch (e) {
+      debugPrint('getCleanArtistAlbums searchAlbums error: $e');
+    }
+
+    final result = albumMap.values.toList();
+
+    // Sort descending by launch year (newest first)
+    result.sort((a, b) {
+      final yearA = int.tryParse(a['year']?.toString() ?? '') ?? 0;
+      final yearB = int.tryParse(b['year']?.toString() ?? '') ?? 0;
+      return yearB.compareTo(yearA);
+    });
+
+    if (result.length > limit) {
+      return result.sublist(0, limit);
+    }
+    return result;
+  }
 
   /// Get Official High-Resolution 500x500 Artist Portrait
   static Future<String> getArtistProfilePic(String artistName) async {
