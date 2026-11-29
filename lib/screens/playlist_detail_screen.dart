@@ -6,6 +6,7 @@ import '../providers/audio_player_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../services/saavn_api_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/mini_player.dart';
 
 class PlaylistDetailScreen extends StatefulWidget {
   final Playlist playlist;
@@ -297,6 +298,10 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
+      ),
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: MiniPlayer(),
       ),
     );
   }

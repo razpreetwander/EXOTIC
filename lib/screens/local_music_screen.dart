@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../models/song_model.dart';
 import '../providers/audio_player_provider.dart';
 import '../services/local_music_service.dart';
+import '../widgets/mini_player.dart';
 
 class LocalMusicScreen extends StatefulWidget {
   const LocalMusicScreen({super.key});
@@ -191,6 +192,10 @@ class _LocalMusicScreenState extends State<LocalMusicScreen> {
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: MiniPlayer(),
       ),
     );
   }

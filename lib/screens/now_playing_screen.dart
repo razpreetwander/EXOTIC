@@ -569,11 +569,18 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
         : rawLyrics;
 
     // Auto-scroll to current active lyric line (Centered directly in viewport)
-    final currentLineIndex = lyrics.indexWhere((line) {
-      final idx = lyrics.indexOf(line);
-      return provider.position >= line.timestamp &&
-          (idx == lyrics.length - 1 || provider.position < lyrics[idx + 1].timestamp);
-    });
+    int currentLineIndex = -1;
+    for (int i = 0; i < lyrics.length; i++) {
+      final line = lyrics[i];
+      final nextLineTime = (i + 1 < lyrics.length) ? lyrics[i + 1].timestamp : const Duration(hours: 3);
+      if (provider.position >= line.timestamp && provider.position < nextLineTime) {
+        currentLineIndex = i;
+        break;
+      }
+    }
+    if (currentLineIndex == -1 && lyrics.isNotEmpty && provider.position >= lyrics.last.timestamp) {
+      currentLineIndex = lyrics.length - 1;
+    }
 
     if (currentLineIndex != -1 && currentLineIndex != _lastActiveLyricIndex) {
       _lastActiveLyricIndex = currentLineIndex;
@@ -584,7 +591,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
           Scrollable.ensureVisible(
             ctx,
             alignment: 0.5, // Always centers the active orange line right in front of the user!
-            duration: const Duration(milliseconds: 320),
+            duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutCubic,
           );
         } else if (_lyricsScrollController.hasClients) {
@@ -594,7 +601,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
             final targetOffset = (currentLineIndex / (totalLines - 1)) * maxExtent;
             _lyricsScrollController.animateTo(
               targetOffset.clamp(0.0, maxExtent),
-              duration: const Duration(milliseconds: 320),
+              duration: const Duration(milliseconds: 300),
               curve: Curves.easeOutCubic,
             );
           }
@@ -607,8 +614,9 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
     return GestureDetector(
       onLongPress: () => _openLyricsStudioSheet(song, rawLyrics),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        clipBehavior: Clip.antiAlias,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: const Color(0xFF181818),
           borderRadius: BorderRadius.circular(16),
@@ -620,6 +628,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
             ListView.builder(
               controller: _lyricsScrollController,
               physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 120, horizontal: 4),
               cacheExtent: 2500,
               itemCount: lyrics.length,
               itemBuilder: (context, index) {
@@ -681,30 +690,25 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
   Widget _buildLyricAnimatedLine(LyricLine line, bool isCurrentLine, TextStyle baseStyle) {
     switch (_lyricAnimation) {
       case 'apple':
-        return AnimatedScale(
-          scale: isCurrentLine ? 1.15 : 0.96,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          child: AnimatedOpacity(
-            opacity: isCurrentLine ? 1.0 : 0.35,
+        return AnimatedOpacity(
+          opacity: isCurrentLine ? 1.0 : 0.35,
+          duration: const Duration(milliseconds: 250),
+          child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              margin: const EdgeInsets.symmetric(vertical: 3),
-              decoration: BoxDecoration(
-                color: isCurrentLine ? Colors.white.withOpacity(0.08) : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                line.text,
-                textAlign: TextAlign.center,
-                style: baseStyle.copyWith(
-                  fontSize: isCurrentLine ? 21 : 15,
-                  fontWeight: isCurrentLine ? FontWeight.w900 : FontWeight.w600,
-                  color: isCurrentLine ? Colors.white : Colors.white60,
-                  height: 1.35,
-                ),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+            decoration: BoxDecoration(
+              color: isCurrentLine ? Colors.white.withOpacity(0.08) : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              line.text,
+              textAlign: TextAlign.center,
+              style: baseStyle.copyWith(
+                fontSize: isCurrentLine ? 20 : 15,
+                fontWeight: isCurrentLine ? FontWeight.w900 : FontWeight.w600,
+                color: isCurrentLine ? Colors.white : Colors.white60,
+                height: 1.35,
               ),
             ),
           ),
@@ -712,28 +716,28 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
 
       case 'wave':
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 280),
-          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
-          margin: const EdgeInsets.symmetric(vertical: 3),
+          duration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+          margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
           decoration: BoxDecoration(
             gradient: isCurrentLine
                 ? LinearGradient(
                     colors: [
-                      AppColors.primary.withOpacity(0.28),
+                      AppColors.primary.withOpacity(0.25),
                       Colors.orangeAccent.withOpacity(0.12),
                     ],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   )
                 : null,
-            borderRadius: BorderRadius.circular(20),
-            border: isCurrentLine ? Border.all(color: AppColors.primary.withOpacity(0.5)) : null,
+            borderRadius: BorderRadius.circular(14),
+            border: isCurrentLine ? Border.all(color: AppColors.primary.withOpacity(0.45), width: 1.0) : null,
           ),
           child: Text(
             line.text,
             textAlign: TextAlign.center,
             style: baseStyle.copyWith(
-              fontSize: isCurrentLine ? 20 : 15,
+              fontSize: isCurrentLine ? 19 : 15,
               fontWeight: isCurrentLine ? FontWeight.w900 : FontWeight.w500,
               color: isCurrentLine ? AppColors.primary : const Color(0xFF999999),
               height: 1.35,
@@ -744,35 +748,26 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
       case 'neon':
         return AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-          margin: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+          margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
           decoration: BoxDecoration(
             color: isCurrentLine ? const Color(0xFF1E1408) : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isCurrentLine ? AppColors.primary : Colors.transparent,
-              width: 1.5,
+              color: isCurrentLine ? AppColors.primary.withOpacity(0.7) : Colors.transparent,
+              width: 1.2,
             ),
-            boxShadow: isCurrentLine
-                ? [
-                    BoxShadow(
-                      color: AppColors.primary.withOpacity(0.4),
-                      blurRadius: 12,
-                    )
-                  ]
-                : [],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isCurrentLine) ...[
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 7,
+                  height: 7,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.primary,
-                    boxShadow: [BoxShadow(color: AppColors.primary, blurRadius: 6)],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -796,8 +791,8 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
       case 'minimal':
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          margin: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
           decoration: BoxDecoration(
             color: isCurrentLine ? AppColors.primary.withOpacity(0.12) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
@@ -816,35 +811,26 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
 
       case 'karaoke':
       default:
-        return AnimatedScale(
-          scale: isCurrentLine ? 1.08 : 1.0,
-          duration: const Duration(milliseconds: 260),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(
-              color: isCurrentLine ? AppColors.primary.withOpacity(0.18) : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: isCurrentLine
-                  ? [
-                      BoxShadow(
-                        color: AppColors.primary.withOpacity(0.35),
-                        blurRadius: 18,
-                        spreadRadius: 2,
-                      )
-                    ]
-                  : [],
-            ),
-            child: Text(
-              line.text,
-              textAlign: TextAlign.center,
-              style: baseStyle.copyWith(
-                fontSize: isCurrentLine ? 20 : 15,
-                fontWeight: isCurrentLine ? FontWeight.w900 : FontWeight.w500,
-                color: isCurrentLine ? AppColors.primary : const Color(0xFF888888),
-                height: 1.35,
-              ),
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+          margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+          decoration: BoxDecoration(
+            color: isCurrentLine ? AppColors.primary.withOpacity(0.18) : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            border: isCurrentLine
+                ? Border.all(color: AppColors.primary.withOpacity(0.4), width: 1.0)
+                : null,
+          ),
+          child: Text(
+            line.text,
+            textAlign: TextAlign.center,
+            style: baseStyle.copyWith(
+              fontSize: isCurrentLine ? 19 : 15,
+              fontWeight: isCurrentLine ? FontWeight.bold : FontWeight.w500,
+              color: isCurrentLine ? AppColors.primary : const Color(0xFF888888),
+              height: 1.35,
             ),
           ),
         );

@@ -9,6 +9,7 @@ import '../providers/music_library_provider.dart';
 import '../services/saavn_api_service.dart';
 import '../theme/app_colors.dart';
 import 'playlist_detail_screen.dart';
+import '../widgets/mini_player.dart';
 
 class ArtistProfileScreen extends StatefulWidget {
   final Artist artist;
@@ -101,7 +102,13 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
           if (topSongs.isNotEmpty) {
             setState(() {
               _artistSongs = topSongs;
-              _topAlbums = List<dynamic>.from(details['topAlbums'] ?? []);
+              final albumsList = List<dynamic>.from(details['topAlbums'] ?? []);
+              albumsList.sort((a, b) {
+                final yearA = int.tryParse(a['year']?.toString() ?? '') ?? 0;
+                final yearB = int.tryParse(b['year']?.toString() ?? '') ?? 0;
+                return yearB.compareTo(yearA);
+              });
+              _topAlbums = albumsList;
               _singles = List<Song>.from(details['singles'] ?? []);
               _similarArtists = List<dynamic>.from(details['similarArtists'] ?? []);
               if ((details['imageUrl'] as String?)?.isNotEmpty == true) {
@@ -127,6 +134,11 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
 
       final saavnSongs = await saavnSongsFuture;
       final albums = await albumsFuture;
+      albums.sort((a, b) {
+        final yearA = int.tryParse(a['year']?.toString() ?? '') ?? 0;
+        final yearB = int.tryParse(b['year']?.toString() ?? '') ?? 0;
+        return yearB.compareTo(yearA);
+      });
       final pic = await picFuture;
 
       if (mounted) {
@@ -254,11 +266,6 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${_formatNumber(_followerCount)} Monthly Listeners',
-                          style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
-                        ),
                       ],
                     ),
                   ),
@@ -333,10 +340,96 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
             ),
           ),
 
-          // 3. Popular Tracks Header
+          // 3. Discography & Top Albums Carousel (Launch Sequence)
+          if (_topAlbums.isNotEmpty) ...[
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 20, 16, 12),
+                child: Text(
+                  'Albums & Discography',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 195,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: _topAlbums.length,
+                  itemBuilder: (context, idx) {
+                    final album = _topAlbums[idx];
+                    final String title = album['name'] ?? 'Album';
+                    final String year = album['year']?.toString() ?? '';
+                    final List images = album['image'] as List? ?? [];
+                    final String cover = images.isNotEmpty ? images.last['url'] : '';
+
+                    return GestureDetector(
+                      onTap: () {
+                        final albumPlaylist = Playlist(
+                          id: album['id']?.toString() ?? '',
+                          title: title,
+                          description: 'Album by ${artist.name} ($year)',
+                          coverUrl: cover,
+                          genreTag: 'ALBUM',
+                          songs: [],
+                        );
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => PlaylistDetailScreen(playlist: albumPlaylist),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width: 135,
+                        margin: const EdgeInsets.only(right: 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.network(
+                                cover,
+                                width: 135,
+                                height: 135,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: 135,
+                                  height: 135,
+                                  color: const Color(0xFF242424),
+                                  child: const Icon(Icons.album, color: Colors.white30, size: 40),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              year.isNotEmpty ? '$year • Album' : 'Album',
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+
+          // 4. Popular Tracks Header
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -354,7 +447,7 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
             ),
           ),
 
-          // 4. Real Artist Songs List (Top Songs)
+          // Real Artist Songs List (Top Songs)
           if (_isLoading)
             const SliverFillRemaining(
               child: Center(
@@ -456,92 +549,6 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
                 childCount: _artistSongs.length,
               ),
             ),
-
-          // 5. Discography & Top Albums Carousel
-          if (_topAlbums.isNotEmpty) ...[
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 26, 16, 12),
-                child: Text(
-                  'Albums & Discography',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 195,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: _topAlbums.length,
-                  itemBuilder: (context, idx) {
-                    final album = _topAlbums[idx];
-                    final String title = album['name'] ?? 'Album';
-                    final String year = album['year']?.toString() ?? '';
-                    final List images = album['image'] as List? ?? [];
-                    final String cover = images.isNotEmpty ? images.last['url'] : '';
-
-                    return GestureDetector(
-                      onTap: () {
-                        final albumPlaylist = Playlist(
-                          id: album['id']?.toString() ?? '',
-                          title: title,
-                          description: 'Album by ${artist.name} ($year)',
-                          coverUrl: cover,
-                          genreTag: 'ALBUM',
-                          songs: [],
-                        );
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PlaylistDetailScreen(playlist: albumPlaylist),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        width: 135,
-                        margin: const EdgeInsets.only(right: 14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                cover,
-                                width: 135,
-                                height: 135,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  width: 135,
-                                  height: 135,
-                                  color: const Color(0xFF242424),
-                                  child: const Icon(Icons.album, color: Colors.white30, size: 40),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              year.isNotEmpty ? '$year • Album' : 'Album',
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ],
 
           // 6. Singles & EPs Carousel
           if (_singles.isNotEmpty) ...[
@@ -728,23 +735,23 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _formatNumber(_followerCount),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
-                          ),
-                          const Text('Monthly Listeners', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                        ],
-                      ),
-                      const SizedBox(width: 32),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: const [
                           Text(
                             'Verified',
                             style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 18),
                           ),
                           Text('Artist Status', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                        ],
+                      ),
+                      const SizedBox(width: 32),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            artist.language.toUpperCase(),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+                          ),
+                          const Text('Language', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
                         ],
                       ),
                     ],
@@ -756,6 +763,10 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
+      ),
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: MiniPlayer(),
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../models/song_model.dart';
 import '../providers/audio_player_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../theme/app_colors.dart';
+import '../widgets/mini_player.dart';
 
 class RecentlyPlayedScreen extends StatelessWidget {
   const RecentlyPlayedScreen({super.key});
@@ -254,6 +255,10 @@ class RecentlyPlayedScreen extends StatelessWidget {
                 ),
               ],
             ),
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: MiniPlayer(),
+      ),
     );
   }
 
