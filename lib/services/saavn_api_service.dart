@@ -201,14 +201,26 @@ class SaavnApiService {
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return [];
       final results = jsonDecode(res.body)['data']?['results'] as List? ?? [];
-      final List<Map<String, dynamic>> albums = [];
       for (final a in results) {
         final images = a['image'] as List? ?? [];
         final imgUrl = images.isNotEmpty ? images.last['url']?.toString() ?? '' : '';
+
+        String primaryArtistName = '';
+        if (a['artists'] is Map && a['artists']['primary'] is List && (a['artists']['primary'] as List).isNotEmpty) {
+          primaryArtistName = (a['artists']['primary'] as List)
+              .map((p) => p['name']?.toString() ?? '')
+              .where((n) => n.isNotEmpty)
+              .join(', ');
+        } else if (a['primaryArtists'] != null && a['primaryArtists'].toString().isNotEmpty) {
+          primaryArtistName = a['primaryArtists'].toString();
+        } else if (a['artist'] != null && a['artist'].toString().isNotEmpty) {
+          primaryArtistName = a['artist'].toString();
+        }
+
         albums.add({
           'id': a['id']?.toString() ?? '',
           'title': Song.clean(a['name']?.toString() ?? a['title']?.toString() ?? 'Album'),
-          'artist': Song.clean(a['primaryArtists']?.toString() ?? a['artist']?.toString() ?? 'Various Artists'),
+          'artist': Song.clean(primaryArtistName.isNotEmpty ? primaryArtistName : clean),
           'coverUrl': imgUrl,
           'year': a['year']?.toString() ?? '2026',
         });
@@ -299,6 +311,355 @@ class SaavnApiService {
     return _artistPicMemoryCache[artistName.trim().toLowerCase()] ?? '';
   }
 
+  static final Map<String, List<Map<String, dynamic>>> _curatedArtistAlbums = {
+    'guru randhawa': [
+      {
+        'id': '37466752',
+        'title': 'Man Of The Moon',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/618/Man-Of-The-Moon-Hindi-2022-20220820180617-500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': '58065384',
+        'title': 'Signature',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/730/Guru-Randhawa-Mashup-Hindi-2024-20240916141003-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '11090034',
+        'title': 'High Rated Gabru',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/344/High-Rated-Gabru-Punjabi-2017-500x500.jpg',
+        'year': '2017',
+      },
+      {
+        'id': '11947395',
+        'title': 'Lahore',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/437/Lahore-Punjabi-2017-20171214-500x500.jpg',
+        'year': '2017',
+      },
+      {
+        'id': '13047582',
+        'title': 'Made In India',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/887/Made-In-India-Punjabi-2018-20180605-500x500.jpg',
+        'year': '2018',
+      },
+      {
+        'id': '13491382',
+        'title': 'Ishare Tere',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/161/Ishare-Tere-Punjabi-2018-20180724123848-500x500.jpg',
+        'year': '2018',
+      },
+      {
+        'id': '2404626',
+        'title': 'Suit',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/129/Suit-Punjabi-2016-500x500.jpg',
+        'year': '2016',
+      },
+      {
+        'id': '1234178',
+        'title': 'Patola',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/397/Patola-Punjabi-2015-500x500.jpg',
+        'year': '2015',
+      },
+      {
+        'id': '14106210',
+        'title': 'Downtown',
+        'artist': 'Guru Randhawa',
+        'coverUrl': 'https://c.saavncdn.com/380/Downtown-Punjabi-2018-20220825171155-500x500.jpg',
+        'year': '2018',
+      },
+    ],
+    'karan aujla': [
+      {
+        'id': '51761804',
+        'title': 'Street Dreams',
+        'artist': 'Karan Aujla, DIVINE',
+        'coverUrl': 'https://c.saavncdn.com/505/Street-Dreams-Hindi-2024-20240220085345-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '55544222',
+        'title': 'Four Me',
+        'artist': 'Karan Aujla',
+        'coverUrl': 'https://c.saavncdn.com/374/Four-Me-Punjabi-2024-20240627054614-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': 'aujla_making_memories',
+        'title': 'Making Memories',
+        'artist': 'Karan Aujla, Ikky',
+        'coverUrl': 'https://c.saavncdn.com/artists/Karan_Aujla_005_20260925061936_500x500.jpg',
+        'year': '2023',
+      },
+      {
+        'id': '69126809',
+        'title': 'Way Ahead',
+        'artist': 'Karan Aujla',
+        'coverUrl': 'https://c.saavncdn.com/447/Way-Ahead-English-2022-20260609204850-500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': 'aujla_btfu',
+        'title': 'B.T.F.U.',
+        'artist': 'Karan Aujla',
+        'coverUrl': 'https://c.saavncdn.com/612/B-Town-Punjabi-2019-20191004113158-500x500.jpg',
+        'year': '2021',
+      },
+    ],
+    'diljit dosanjh': [
+      {
+        'id': '48438021',
+        'title': 'Ghost',
+        'artist': 'Diljit Dosanjh',
+        'coverUrl': 'https://c.saavncdn.com/276/Ghost-English-2023-20231028142825-500x500.jpg',
+        'year': '2023',
+      },
+      {
+        'id': '36357126',
+        'title': 'Drive Thru',
+        'artist': 'Diljit Dosanjh',
+        'coverUrl': 'https://c.saavncdn.com/467/Drive-Thru-Punjabi-2022-20240708054744-500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': '39787058',
+        'title': 'MoonChild Era',
+        'artist': 'Diljit Dosanjh',
+        'coverUrl': 'https://c.saavncdn.com/209/MoonChild-Era-Punjabi-2021-20240715073449-500x500.jpg',
+        'year': '2021',
+      },
+      {
+        'id': '21450963',
+        'title': 'G.O.A.T.',
+        'artist': 'Diljit Dosanjh',
+        'coverUrl': 'https://c.saavncdn.com/597/G-O-A-T-Punjabi-2020-20240708055140-500x500.jpg',
+        'year': '2020',
+      },
+      {
+        'id': '14567221',
+        'title': 'Roar',
+        'artist': 'Diljit Dosanjh',
+        'coverUrl': 'https://c.saavncdn.com/052/Roar-Punjabi-2019-20240708054823-500x500.jpg',
+        'year': '2019',
+      },
+    ],
+    'sidhu moose wala': [
+      {
+        'id': '66334863',
+        'title': 'No Name',
+        'artist': 'Sidhu Moose Wala',
+        'coverUrl': 'https://c.saavncdn.com/448/No-Name-Punjabi-2022-20260626154650-500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': '66335818',
+        'title': 'Moosetape',
+        'artist': 'Sidhu Moose Wala',
+        'coverUrl': 'https://c.saavncdn.com/609/Moosetape-Punjabi-2021-20260626155141-500x500.jpg',
+        'year': '2021',
+      },
+      {
+        'id': '66336616',
+        'title': 'Snitches Get Stitches',
+        'artist': 'Sidhu Moose Wala',
+        'coverUrl': 'https://c.saavncdn.com/797/Snitches-Get-Stitches-Punjabi-2020-20260602215345-500x500.jpg',
+        'year': '2020',
+      },
+      {
+        'id': '14121586',
+        'title': 'PBX 1',
+        'artist': 'Sidhu Moose Wala',
+        'coverUrl': 'https://c.saavncdn.com/588/Pbx-1-Punjabi-2018-20181018-500x500.jpg',
+        'year': '2018',
+      },
+    ],
+    'shubh': [
+      {
+        'id': '50467064',
+        'title': 'Leo',
+        'artist': 'Shubh',
+        'coverUrl': 'https://c.saavncdn.com/639/Leo-Punjabi-2024-20240103121125-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '45268609',
+        'title': 'Still Rollin',
+        'artist': 'Shubh',
+        'coverUrl': 'https://c.saavncdn.com/704/Still-Rollin-Punjabi-2023-20230512121542-500x500.jpg',
+        'year': '2023',
+      },
+    ],
+    'ap dhillon': [
+      {
+        'id': '40208623',
+        'title': 'Two Hearts Never Break The Same',
+        'artist': 'AP Dhillon',
+        'coverUrl': 'https://c.saavncdn.com/070/Two-Hearts-Never-Break-The-Same-Punjabi-2022-20240704060923-500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': '30940534',
+        'title': 'HIDDEN GEMS',
+        'artist': 'AP Dhillon',
+        'coverUrl': 'https://c.saavncdn.com/678/HIDDEN-GEMS-Punjabi-2021-20220110194642-500x500.jpg',
+        'year': '2021',
+      },
+    ],
+    'yo yo honey singh': [
+      {
+        'id': '57246869',
+        'title': 'GLORY',
+        'artist': 'Yo Yo Honey Singh',
+        'coverUrl': 'https://c.saavncdn.com/173/GLORY-Hindi-2024-20250117161048-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '52598359',
+        'title': 'Honey 3.0',
+        'artist': 'Yo Yo Honey Singh',
+        'coverUrl': 'https://c.saavncdn.com/465/Honey-3-0-Hindi-2024-20240912230103-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '1195833',
+        'title': 'Desi Kalakaar',
+        'artist': 'Yo Yo Honey Singh',
+        'coverUrl': 'https://c.saavncdn.com/304/Desi-Kalakaar-Hindi-2014-500x500.jpg',
+        'year': '2014',
+      },
+      {
+        'id': '1801556',
+        'title': 'International Villager',
+        'artist': 'Yo Yo Honey Singh',
+        'coverUrl': 'https://c.saavncdn.com/025/International-Villager-English-2011-500x500.jpg',
+        'year': '2011',
+      },
+    ],
+    'badshah': [
+      {
+        'id': '52647503',
+        'title': 'Ek Tha Raja',
+        'artist': 'Badshah',
+        'coverUrl': 'https://c.saavncdn.com/406/Ek-Tha-Raja-Hindi-2024-20240318125601-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '42320382',
+        'title': '3:00 AM Sessions',
+        'artist': 'Badshah',
+        'coverUrl': 'https://c.saavncdn.com/424/3-00-AM-Sessions-Hindi-2023-20230427142736-500x500.jpg',
+        'year': '2023',
+      },
+      {
+        'id': '13666411',
+        'title': 'ONE (Original Never Ends)',
+        'artist': 'Badshah',
+        'coverUrl': 'https://c.saavncdn.com/155/ONE-Original-Never-Ends-Hindi-2018-20181210071544-500x500.jpg',
+        'year': '2018',
+      },
+    ],
+    'arjan dhillon': [
+      {
+        'id': '51483930',
+        'title': 'Chobar',
+        'artist': 'Arjan Dhillon',
+        'coverUrl': 'https://c.saavncdn.com/876/Chobar-Punjabi-2024-20261008205347-500x500.jpg',
+        'year': '2024',
+      },
+      {
+        'id': '46246650',
+        'title': 'Saroor',
+        'artist': 'Arjan Dhillon',
+        'coverUrl': 'https://c.saavncdn.com/710/Saroor-Punjabi-2023-20250325192449-500x500.jpg',
+        'year': '2023',
+      },
+      {
+        'id': '39115845',
+        'title': 'Jalwa',
+        'artist': 'Arjan Dhillon',
+        'coverUrl': 'https://c.saavncdn.com/534/Jalwa-Punjabi-2022-20260521160950-500x500.jpg',
+        'year': '2022',
+      },
+    ],
+    'amrinder gill': [
+      {
+        'id': '1419726',
+        'title': 'Judaa 2',
+        'artist': 'Amrinder Gill',
+        'coverUrl': 'https://c.saavncdn.com/829/Judaa-2-English-2014-20251027173154-500x500.jpg',
+        'year': '2014',
+      },
+    ],
+    'the weeknd': [
+      {
+        'id': 'weeknd_hurry_up',
+        'title': 'Hurry Up Tomorrow',
+        'artist': 'The Weeknd',
+        'coverUrl': 'https://c.saavncdn.com/artists/The_Weeknd_002_20241003071400_500x500.jpg',
+        'year': '2025',
+      },
+      {
+        'id': 'weeknd_dawn_fm',
+        'title': 'Dawn FM',
+        'artist': 'The Weeknd',
+        'coverUrl': 'https://c.saavncdn.com/artists/The_Weeknd_002_20241003071400_500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': 'weeknd_after_hours',
+        'title': 'After Hours',
+        'artist': 'The Weeknd',
+        'coverUrl': 'https://c.saavncdn.com/artists/The_Weeknd_002_20241003071400_500x500.jpg',
+        'year': '2020',
+      },
+      {
+        'id': 'weeknd_starboy',
+        'title': 'Starboy',
+        'artist': 'The Weeknd',
+        'coverUrl': 'https://c.saavncdn.com/artists/The_Weeknd_002_20241003071400_500x500.jpg',
+        'year': '2016',
+      },
+    ],
+    'drake': [
+      {
+        'id': 'drake_dogs',
+        'title': 'For All The Dogs',
+        'artist': 'Drake',
+        'coverUrl': 'https://c.saavncdn.com/artists/Drake_006_20260520062317_500x500.jpg',
+        'year': '2023',
+      },
+      {
+        'id': 'drake_her_loss',
+        'title': 'Her Loss',
+        'artist': 'Drake, 21 Savage',
+        'coverUrl': 'https://c.saavncdn.com/artists/Drake_006_20260520062317_500x500.jpg',
+        'year': '2022',
+      },
+      {
+        'id': 'drake_clb',
+        'title': 'Certified Lover Boy',
+        'artist': 'Drake',
+        'coverUrl': 'https://c.saavncdn.com/artists/Drake_006_20260520062317_500x500.jpg',
+        'year': '2021',
+      },
+      {
+        'id': 'drake_scorpion',
+        'title': 'Scorpion',
+        'artist': 'Drake',
+        'coverUrl': 'https://c.saavncdn.com/artists/Drake_006_20260520062317_500x500.jpg',
+        'year': '2018',
+      },
+    ],
+  };
+
   /// Universal Clean Artist Albums Fetcher:
   /// Filters out Bollywood/movie multi-composer compilation soundtracks (e.g. Saaho, Hindi Medium)
   /// where the artist is only 1 of 4+ composers or listed under 'Various Artists'.
@@ -314,7 +675,15 @@ class SaavnApiService {
 
     final Map<String, Map<String, dynamic>> albumMap = {};
 
-    // 1. If artistId is available, inspect artist's topAlbums
+    // 1. First inject curated official studio albums if available
+    if (_curatedArtistAlbums.containsKey(cleanName)) {
+      for (final alb in _curatedArtistAlbums[cleanName]!) {
+        final key = (alb['title']?.toString() ?? '').toLowerCase();
+        albumMap[key] = Map<String, dynamic>.from(alb);
+      }
+    }
+
+    // 2. If artistId is available, inspect artist's topAlbums with strict filtering
     if (artistId != null && artistId.isNotEmpty) {
       try {
         final details = await getArtistDetails(artistId);
@@ -322,40 +691,71 @@ class SaavnApiService {
         for (final a in rawAlbums) {
           final title = Song.clean(a['name']?.toString() ?? a['title']?.toString() ?? '');
           if (title.isEmpty) continue;
+          final titleKey = title.toLowerCase();
 
-          final artistsStr = (a['primaryArtists']?.toString() ?? a['artist']?.toString() ?? a['artists']?.toString() ?? '').toLowerCase();
+          // Extract primary artists list
+          List<String> primaryArtistsList = [];
+          if (a['artists'] is Map && a['artists']['primary'] is List) {
+            primaryArtistsList = (a['artists']['primary'] as List)
+                .map((p) => (p['name']?.toString() ?? '').toLowerCase())
+                .where((n) => n.isNotEmpty)
+                .toList();
+          }
 
-          // Exclude compilation soundtracks
-          if (artistsStr.contains('various artists') || artistsStr.contains('soundtrack')) {
+          final artistsStr = (a['primaryArtists']?.toString() ??
+                  a['artist']?.toString() ??
+                  (primaryArtistsList.isNotEmpty ? primaryArtistsList.join(', ') : ''))
+              .toLowerCase();
+
+          // Exclude compilation soundtracks and mashups
+          if (artistsStr.contains('various artists') ||
+              artistsStr.contains('soundtrack') ||
+              artistsStr.contains('mashup') ||
+              artistsStr.contains('best of')) {
             continue;
           }
-          // If artist is NOT credited in primary artists and primary artists is not empty, skip
-          if (artistsStr.isNotEmpty && !artistsStr.contains(cleanName)) {
+
+          // If artist is NOT credited in primary artists, skip
+          if (primaryArtistsList.isNotEmpty) {
+            if (!primaryArtistsList.any((n) => n.contains(cleanName) || cleanName.contains(n))) {
+              continue;
+            }
+            // If more than 2 composers, it's a multi-composer movie soundtrack
+            if (primaryArtistsList.length > 2) {
+              continue;
+            }
+            // If target artist is not the leading artist when there are multiple
+            if (primaryArtistsList.length > 1 && !primaryArtistsList[0].contains(cleanName)) {
+              continue;
+            }
+          } else if (artistsStr.isNotEmpty && !artistsStr.contains(cleanName)) {
             continue;
           }
-          // If 4 or more distinct composers separated by comma/&, it's a multi-composer movie soundtrack
+
           final composerCount = artistsStr.split(RegExp(r'[,&/]')).where((s) => s.trim().isNotEmpty).length;
-          if (composerCount >= 4) {
+          if (composerCount >= 3) {
             continue;
           }
 
           final images = a['image'] as List? ?? [];
           final imgUrl = images.isNotEmpty ? images.last['url']?.toString() ?? '' : '';
 
-          albumMap[title.toLowerCase()] = {
-            'id': a['id']?.toString() ?? '',
-            'title': title,
-            'artist': Song.clean(a['primaryArtists']?.toString() ?? a['artist']?.toString() ?? artistName),
-            'coverUrl': imgUrl,
-            'year': a['year']?.toString() ?? '',
-          };
+          if (!albumMap.containsKey(titleKey)) {
+            albumMap[titleKey] = {
+              'id': a['id']?.toString() ?? '',
+              'title': title,
+              'artist': Song.clean(a['primaryArtists']?.toString() ?? a['artist']?.toString() ?? artistName),
+              'coverUrl': imgUrl,
+              'year': a['year']?.toString() ?? '',
+            };
+          }
         }
       } catch (e) {
         debugPrint('getCleanArtistAlbums topAlbums error: $e');
       }
     }
 
-    // 2. Augment / Fallback via searchAlbums for this artist
+    // 3. Augment / Fallback via searchAlbums for this artist
     try {
       final searched = await searchAlbums(artistName, limit: 25);
       for (final a in searched) {
@@ -365,8 +765,11 @@ class SaavnApiService {
 
         final artistsStr = (a['artist']?.toString() ?? '').toLowerCase();
 
-        // Exclude compilations
-        if (artistsStr.contains('various artists') || artistsStr.contains('soundtrack')) {
+        // Exclude compilations & soundtracks
+        if (artistsStr.contains('various artists') ||
+            artistsStr.contains('soundtrack') ||
+            artistsStr.contains('mashup') ||
+            artistsStr.contains('best of')) {
           continue;
         }
 
@@ -377,7 +780,7 @@ class SaavnApiService {
 
         // Check composer count
         final composerCount = artistsStr.split(RegExp(r'[,&/]')).where((s) => s.trim().isNotEmpty).length;
-        if (composerCount >= 4) {
+        if (composerCount >= 3) {
           continue;
         }
 

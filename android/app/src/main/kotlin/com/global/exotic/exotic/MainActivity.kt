@@ -284,12 +284,9 @@ class MainActivity : FlutterActivity() {
     private fun initAudioFocus() {
         audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
-            when (focusChange) {
-                AudioManager.AUDIOFOCUS_LOSS,
-                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                    runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "pause_only") }
-                }
+            // Only pause if permanent audio focus loss from an external app
+            if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+                runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "pause_only") }
             }
         }
     }
@@ -430,12 +427,6 @@ class MainActivity : FlutterActivity() {
         positionMs: Long
     ) {
         initMediaSession()
-
-        if (isPlaying) {
-            requestFocus()
-        } else {
-            abandonFocus()
-        }
 
         // 1. Update MediaSessionCompat PlaybackState for Android 11+ Quick Settings Player
         val playbackState = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED

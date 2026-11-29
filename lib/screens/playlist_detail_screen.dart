@@ -47,6 +47,13 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
           fetched = List<Song>.from(albumData['songs']);
         }
       }
+      if (fetched.isEmpty) {
+        // Fallback: search songs by album title or query
+        final searched = await SaavnApiService.searchSongs(widget.playlist.title, limit: 15);
+        if (searched.isNotEmpty) {
+          fetched = searched;
+        }
+      }
       if (mounted) {
         setState(() {
           _songs = fetched;
