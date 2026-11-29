@@ -56,6 +56,12 @@ class Song {
     };
   }
 
+  bool get isLocal =>
+      id.startsWith('local_') ||
+      audioUrl.startsWith('content://') ||
+      audioUrl.startsWith('file://') ||
+      audioUrl.startsWith('/');
+
   Song copyWith({
     String? id,
     String? title,

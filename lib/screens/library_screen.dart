@@ -199,6 +199,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     required List<Playlist> userPlaylists,
     required List<Artist> userArtists,
   }) {
+    final libraryProvider = Provider.of<MusicLibraryProvider>(context, listen: false);
     return ListView(
       key: const ValueKey('library_list_view'),
       physics: const BouncingScrollPhysics(),
@@ -373,6 +374,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     required List<Playlist> userPlaylists,
     required List<Artist> userArtists,
   }) {
+    final libraryProvider = Provider.of<MusicLibraryProvider>(context, listen: false);
     List<Widget> gridCards = [];
 
     // 1. Liked Songs Grid Card
