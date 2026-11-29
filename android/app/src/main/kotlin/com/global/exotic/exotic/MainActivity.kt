@@ -13,6 +13,11 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -34,6 +39,13 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private val AUDIO_CHANNEL = "com.global.exotic/device_audio"
     private val NOTIF_CHANNEL = "com.global.exotic/native_notification"
+    private val AUDIO_FX_CHANNEL = "com.global.exotic/audio_fx"
+
+    private var nativeEqualizer: Equalizer? = null
+    private var nativeBassBoost: BassBoost? = null
+    private var audioManager: AudioManager? = null
+    private var audioFocusChangeListener: AudioManager.OnAudioFocusChangeListener? = null
+    private var audioFocusRequest: AudioFocusRequest? = null
 
     private var pendingPermissionResult: MethodChannel.Result? = null
     private var pendingNotifPermissionResult: MethodChannel.Result? = null
@@ -157,7 +169,45 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        // Register Media Controls BroadcastReceiver
+        // 3. Native Hardware Audio FX Channel (Real Equalizer & BassBoost)
+        initAudioFx()
+        initAudioFocus()
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_FX_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setBassBoost" -> {
+                    val strength = call.argument<Int>("strength") ?: 0
+                    try {
+                        nativeBassBoost?.setStrength(strength.toShort())
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("ERROR", e.message, null)
+                    }
+                }
+                "setBandLevel" -> {
+                    val band = call.argument<Int>("band") ?: 0
+                    val level = call.argument<Int>("level") ?: 0
+                    try {
+                        nativeEqualizer?.setBandLevel(band.toShort(), level.toShort())
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("ERROR", e.message, null)
+                    }
+                }
+                "setPreset" -> {
+                    val preset = call.argument<Int>("preset") ?: 0
+                    try {
+                        nativeEqualizer?.usePreset(preset.toShort())
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("ERROR", e.message, null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        // Register Media Controls & Becoming Noisy BroadcastReceiver
         registerMediaReceiver()
     }
 
@@ -220,11 +270,75 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun initAudioFx() {
+        try {
+            if (nativeEqualizer == null) {
+                nativeEqualizer = Equalizer(0, 0).apply { enabled = true }
+            }
+            if (nativeBassBoost == null) {
+                nativeBassBoost = BassBoost(0, 0).apply { enabled = true }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun initAudioFocus() {
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+            when (focusChange) {
+                AudioManager.AUDIOFOCUS_LOSS,
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                    runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "pause_only") }
+                }
+            }
+        }
+    }
+
+    private fun requestFocus() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (audioFocusRequest == null) {
+                    val playbackAttributes = AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                    audioFocusChangeListener?.let { listener ->
+                        audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                            .setAudioAttributes(playbackAttributes)
+                            .setAcceptsDelayedFocusGain(false)
+                            .setOnAudioFocusChangeListener(listener)
+                            .build()
+                    }
+                }
+                audioFocusRequest?.let { audioManager?.requestAudioFocus(it) }
+            } else {
+                audioFocusChangeListener?.let { listener ->
+                    @Suppress("DEPRECATION")
+                    audioManager?.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun abandonFocus() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioFocusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
+            } else {
+                audioFocusChangeListener?.let { listener ->
+                    @Suppress("DEPRECATION")
+                    audioManager?.abandonAudioFocus(listener)
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     private fun registerMediaReceiver() {
         val filter = IntentFilter().apply {
             addAction(ACTION_PREVIOUS)
             addAction(ACTION_PLAY_PAUSE)
             addAction(ACTION_NEXT)
+            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
         }
         mediaReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
@@ -238,6 +352,9 @@ class MainActivity : FlutterActivity() {
                     ACTION_NEXT -> {
                         runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "next") }
                     }
+                    AudioManager.ACTION_AUDIO_BECOMING_NOISY -> {
+                        runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "pause_only") }
+                    }
                 }
             }
         }
@@ -250,6 +367,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        abandonFocus()
         try {
             mediaReceiver?.let { unregisterReceiver(it) }
         } catch (_: Exception) {}
@@ -258,6 +376,16 @@ class MainActivity : FlutterActivity() {
             mediaSession?.isActive = false
             mediaSession?.release()
             mediaSession = null
+        } catch (_: Exception) {}
+
+        try {
+            nativeEqualizer?.release()
+            nativeEqualizer = null
+        } catch (_: Exception) {}
+
+        try {
+            nativeBassBoost?.release()
+            nativeBassBoost = null
         } catch (_: Exception) {}
     }
 
@@ -302,6 +430,12 @@ class MainActivity : FlutterActivity() {
         positionMs: Long
     ) {
         initMediaSession()
+
+        if (isPlaying) {
+            requestFocus()
+        } else {
+            abandonFocus()
+        }
 
         // 1. Update MediaSessionCompat PlaybackState for Android 11+ Quick Settings Player
         val playbackState = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
@@ -422,6 +556,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun hideMediaNotification() {
+        abandonFocus()
         val stateBuilder = PlaybackStateCompat.Builder()
             .setActions(0)
             .setState(PlaybackStateCompat.STATE_STOPPED, 0, 0f)

@@ -17,6 +17,10 @@ void main() async {
   // Ping JioSaavn Render service in background on launch to wake instance
   SaavnApiService.pingServer();
 
+  // Expand image cache so artist photos & album covers don't re-fetch/flicker across tabs
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 150 << 20; // 150 MB
+  PaintingBinding.instance.imageCache.maximumSize = 1500;
+
   // Check if first-time user
   bool isFirstTime = true;
   try {

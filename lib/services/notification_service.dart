@@ -14,6 +14,7 @@ class NotificationService {
 
   static Function()? onPreviousCallback;
   static Function()? onPlayPauseCallback;
+  static Function()? onPauseOnlyCallback;
   static Function()? onNextCallback;
   static Function(int posMs)? onSeekCallback;
 
@@ -26,6 +27,7 @@ class NotificationService {
   static void initialize({
     Function()? onPrevious,
     Function()? onPlayPause,
+    Function()? onPauseOnly,
     Function()? onNext,
     Function(int posMs)? onSeek,
   }) {
@@ -34,6 +36,7 @@ class NotificationService {
 
     onPreviousCallback = onPrevious;
     onPlayPauseCallback = onPlayPause;
+    onPauseOnlyCallback = onPauseOnly;
     onNextCallback = onNext;
     onSeekCallback = onSeek;
 
@@ -45,6 +48,8 @@ class NotificationService {
             onPreviousCallback?.call();
           } else if (action == 'play_pause') {
             onPlayPauseCallback?.call();
+          } else if (action == 'pause_only') {
+            onPauseOnlyCallback?.call();
           } else if (action == 'next') {
             onNextCallback?.call();
           }

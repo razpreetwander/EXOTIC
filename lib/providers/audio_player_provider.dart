@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/song_model.dart';
@@ -13,6 +14,7 @@ import '../services/notification_service.dart';
 enum LoopState { off, loopAll, loopOne }
 
 class AudioPlayerProvider with ChangeNotifier {
+  static const MethodChannel _audioFxChannel = MethodChannel('com.global.exotic/audio_fx');
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   void Function(Song song)? onSongPlayed;
@@ -61,9 +63,11 @@ class AudioPlayerProvider with ChangeNotifier {
     NotificationService.initialize(
       onPrevious: () => playPrevious(),
       onPlayPause: () => togglePlayPause(),
+      onPauseOnly: () => pause(),
       onNext: () => playNext(),
       onSeek: (posMs) => seek(Duration(milliseconds: posMs)),
     );
+    _applyNativeEq();
   }
 
   void _initListeners() {
@@ -405,6 +409,12 @@ class AudioPlayerProvider with ChangeNotifier {
     }
   }
 
+  Future<void> pause() async {
+    if (_isPlaying) {
+      await _audioPlayer.pause();
+    }
+  }
+
   Future<void> seek(Duration newPosition) async {
     _position = newPosition;
     notifyListeners();
@@ -520,6 +530,7 @@ class AudioPlayerProvider with ChangeNotifier {
           _eqBands[i] = 0.0;
         }
     }
+    _applyNativeEq();
     notifyListeners();
   }
 
@@ -527,8 +538,39 @@ class AudioPlayerProvider with ChangeNotifier {
     if (index >= 0 && index < _eqBands.length) {
       _eqBands[index] = gainDb;
       _currentEqPreset = 'Custom';
+      _applyNativeEqBand(index, gainDb);
       notifyListeners();
     }
+  }
+
+  Future<void> _applyNativeEq() async {
+    try {
+      for (int i = 0; i < _eqBands.length; i++) {
+        final levelMillibels = (_eqBands[i] * 100).toInt();
+        await _audioFxChannel.invokeMethod('setBandLevel', {
+          'band': i,
+          'level': levelMillibels,
+        });
+      }
+      int bassStrength = 0;
+      if (_currentEqPreset == 'Exotic Bass') {
+        bassStrength = 800;
+      } else if (_currentEqPreset == 'Pop Energy' || _currentEqPreset == 'Rock Synth') {
+        bassStrength = 400;
+      }
+      await _audioFxChannel.invokeMethod('setBassBoost', {
+        'strength': bassStrength,
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _applyNativeEqBand(int band, double gainDb) async {
+    try {
+      await _audioFxChannel.invokeMethod('setBandLevel', {
+        'band': band,
+        'level': (gainDb * 100).toInt(),
+      });
+    } catch (_) {}
   }
 
   void removeFromQueue(int index) {

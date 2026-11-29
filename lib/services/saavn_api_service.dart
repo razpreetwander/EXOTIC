@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -7,9 +8,18 @@ import '../models/artist_model.dart';
 
 class SaavnApiService {
   static const String baseUrl = 'https://jiosaavn-api-lc4i.onrender.com';
+  static Timer? _keepAliveTimer;
 
-  /// Call on app startup to wake up the Render service
+  /// Call on app startup to wake up the Render service and keep it alive with 9-min heartbeat
   static Future<void> pingServer() async {
+    _sendPing();
+    _keepAliveTimer?.cancel();
+    _keepAliveTimer = Timer.periodic(const Duration(minutes: 9), (_) {
+      _sendPing();
+    });
+  }
+
+  static Future<void> _sendPing() async {
     try {
       await http.get(Uri.parse(baseUrl)).timeout(const Duration(seconds: 8));
       debugPrint('SaavnApiService: Server pinged successfully');
