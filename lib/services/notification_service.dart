@@ -15,6 +15,7 @@ class NotificationService {
   static Function()? onPreviousCallback;
   static Function()? onPlayPauseCallback;
   static Function()? onNextCallback;
+  static Function(int posMs)? onSeekCallback;
 
   static Timer? _inactivityTimer;
   static Timer? _hourlyCronTimer;
@@ -26,6 +27,7 @@ class NotificationService {
     Function()? onPrevious,
     Function()? onPlayPause,
     Function()? onNext,
+    Function(int posMs)? onSeek,
   }) {
     if (_isInitialized) return;
     _isInitialized = true;
@@ -33,6 +35,7 @@ class NotificationService {
     onPreviousCallback = onPrevious;
     onPlayPauseCallback = onPlayPause;
     onNextCallback = onNext;
+    onSeekCallback = onSeek;
 
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
@@ -44,6 +47,12 @@ class NotificationService {
             onPlayPauseCallback?.call();
           } else if (action == 'next') {
             onNextCallback?.call();
+          }
+          break;
+        case 'onMediaSeek':
+          final pos = call.arguments as num?;
+          if (pos != null) {
+            onSeekCallback?.call(pos.toInt());
           }
           break;
       }
@@ -71,10 +80,12 @@ class NotificationService {
     }
   }
 
-  /// 2. MEDIA PLAYBACK NOTIFICATION (Lockscreen Player with MediaStyle & Controls)
+  /// 2. MEDIA PLAYBACK NOTIFICATION (Lockscreen & Quick Settings Media Player with Controls)
   static Future<void> showPlaybackNotification({
     required Song song,
     required bool isPlaying,
+    int? durationMs,
+    int? positionMs,
   }) async {
     _lastPlayedSong = song;
     _cancelInactivityTimer();
@@ -86,6 +97,8 @@ class NotificationService {
         'album': song.album,
         'isPlaying': isPlaying,
         'coverUrl': song.coverUrl,
+        'durationMs': durationMs ?? song.duration.inMilliseconds,
+        'positionMs': positionMs ?? 0,
       });
     } catch (e) {
       debugPrint('Error showing playback notification: $e');

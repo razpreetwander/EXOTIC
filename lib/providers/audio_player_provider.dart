@@ -58,6 +58,7 @@ class AudioPlayerProvider with ChangeNotifier {
       onPrevious: () => playPrevious(),
       onPlayPause: () => togglePlayPause(),
       onNext: () => playNext(),
+      onSeek: (posMs) => seek(Duration(milliseconds: posMs)),
     );
   }
 
@@ -74,6 +75,8 @@ class AudioPlayerProvider with ChangeNotifier {
           NotificationService.showPlaybackNotification(
             song: currentSong!,
             isPlaying: true,
+            durationMs: _duration.inMilliseconds > 0 ? _duration.inMilliseconds : currentSong!.duration.inMilliseconds,
+            positionMs: _position.inMilliseconds,
           );
         }
       } else {
@@ -83,6 +86,8 @@ class AudioPlayerProvider with ChangeNotifier {
           NotificationService.showPlaybackNotification(
             song: currentSong!,
             isPlaying: false,
+            durationMs: _duration.inMilliseconds > 0 ? _duration.inMilliseconds : currentSong!.duration.inMilliseconds,
+            positionMs: _position.inMilliseconds,
           );
         }
       }

@@ -16,6 +16,9 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -43,6 +46,7 @@ class MainActivity : FlutterActivity() {
 
     private var flutterMethodChannel: MethodChannel? = null
     private var mediaReceiver: BroadcastReceiver? = null
+    private var mediaSession: MediaSessionCompat? = null
 
     companion object {
         const val ACTION_PREVIOUS = "com.global.exotic.ACTION_PREVIOUS"
@@ -54,6 +58,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         createNotificationChannels()
+        initMediaSession()
 
         // 1. Device Audio Channel
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_CHANNEL).setMethodCallHandler { call, result ->
@@ -86,7 +91,7 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        // 2. Native Notification Channel
+        // 2. Native Notification & Media Controls Channel
         flutterMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIF_CHANNEL)
         flutterMethodChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
@@ -115,7 +120,9 @@ class MainActivity : FlutterActivity() {
                     val album = call.argument<String>("album") ?: ""
                     val isPlaying = call.argument<Boolean>("isPlaying") ?: true
                     val coverUrl = call.argument<String>("coverUrl")
-                    showMediaNotification(title, artist, album, isPlaying, coverUrl)
+                    val durationMs = (call.argument<Number>("durationMs"))?.toLong() ?: 0L
+                    val positionMs = (call.argument<Number>("positionMs"))?.toLong() ?: 0L
+                    showMediaNotification(title, artist, album, isPlaying, coverUrl, durationMs, positionMs)
                     result.success(true)
                 }
                 "hideMediaNotification" -> {
@@ -142,6 +149,65 @@ class MainActivity : FlutterActivity() {
         registerMediaReceiver()
     }
 
+    private fun initMediaSession() {
+        if (mediaSession != null) return
+
+        mediaSession = MediaSessionCompat(this, "ExoticMediaSession").apply {
+            setFlags(
+                MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or
+                MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+            )
+
+            setCallback(object : MediaSessionCompat.Callback() {
+                override fun onPlay() {
+                    runOnUiThread {
+                        flutterMethodChannel?.invokeMethod("onMediaAction", "play_pause")
+                    }
+                }
+
+                override fun onPause() {
+                    runOnUiThread {
+                        flutterMethodChannel?.invokeMethod("onMediaAction", "play_pause")
+                    }
+                }
+
+                override fun onSkipToNext() {
+                    runOnUiThread {
+                        flutterMethodChannel?.invokeMethod("onMediaAction", "next")
+                    }
+                }
+
+                override fun onSkipToPrevious() {
+                    runOnUiThread {
+                        flutterMethodChannel?.invokeMethod("onMediaAction", "previous")
+                    }
+                }
+
+                override fun onSeekTo(pos: Long) {
+                    runOnUiThread {
+                        flutterMethodChannel?.invokeMethod("onMediaSeek", pos)
+                    }
+                }
+
+                override fun onStop() {
+                    runOnUiThread {
+                        flutterMethodChannel?.invokeMethod("onMediaAction", "play_pause")
+                    }
+                }
+            })
+
+            val openAppIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val openAppPendingIntent = PendingIntent.getActivity(
+                this@MainActivity, 0, openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            setSessionActivity(openAppPendingIntent)
+            isActive = true
+        }
+    }
+
     private fun registerMediaReceiver() {
         val filter = IntentFilter().apply {
             addAction(ACTION_PREVIOUS)
@@ -151,9 +217,15 @@ class MainActivity : FlutterActivity() {
         mediaReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 when (intent?.action) {
-                    ACTION_PREVIOUS -> flutterMethodChannel?.invokeMethod("onMediaAction", "previous")
-                    ACTION_PLAY_PAUSE -> flutterMethodChannel?.invokeMethod("onMediaAction", "play_pause")
-                    ACTION_NEXT -> flutterMethodChannel?.invokeMethod("onMediaAction", "next")
+                    ACTION_PREVIOUS -> {
+                        runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "previous") }
+                    }
+                    ACTION_PLAY_PAUSE -> {
+                        runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "play_pause") }
+                    }
+                    ACTION_NEXT -> {
+                        runOnUiThread { flutterMethodChannel?.invokeMethod("onMediaAction", "next") }
+                    }
                 }
             }
         }
@@ -169,6 +241,12 @@ class MainActivity : FlutterActivity() {
         try {
             mediaReceiver?.let { unregisterReceiver(it) }
         } catch (_: Exception) {}
+
+        try {
+            mediaSession?.isActive = false
+            mediaSession?.release()
+            mediaSession = null
+        } catch (_: Exception) {}
     }
 
     private fun createNotificationChannels() {
@@ -180,7 +258,7 @@ class MainActivity : FlutterActivity() {
                 "EXOTIC Music Player",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows currently playing song with playback controls on lockscreen"
+                description = "Shows currently playing song with playback controls in Quick Settings and lockscreen"
                 setShowBadge(false)
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
@@ -207,8 +285,51 @@ class MainActivity : FlutterActivity() {
         artist: String,
         album: String,
         isPlaying: Boolean,
-        coverUrl: String?
+        coverUrl: String?,
+        durationMs: Long,
+        positionMs: Long
     ) {
+        initMediaSession()
+
+        // 1. Update MediaSessionCompat PlaybackState for Android 11+ Quick Settings Player
+        val playbackState = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
+        val playbackSpeed = if (isPlaying) 1.0f else 0.0f
+        val playbackActions = PlaybackStateCompat.ACTION_PLAY or
+                PlaybackStateCompat.ACTION_PAUSE or
+                PlaybackStateCompat.ACTION_PLAY_PAUSE or
+                PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
+                PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
+                PlaybackStateCompat.ACTION_SEEK_TO or
+                PlaybackStateCompat.ACTION_STOP
+
+        val stateBuilder = PlaybackStateCompat.Builder()
+            .setActions(playbackActions)
+            .setState(playbackState, positionMs, playbackSpeed)
+
+        mediaSession?.setPlaybackState(stateBuilder.build())
+
+        fun updateMediaMetadata(bitmap: Bitmap?) {
+            val metaBuilder = MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, album)
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ARTIST, artist)
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, title)
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, artist)
+                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs)
+
+            if (bitmap != null) {
+                metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, bitmap)
+                metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, bitmap)
+                metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, bitmap)
+            }
+            mediaSession?.setMetadata(metaBuilder.build())
+            mediaSession?.isActive = true
+        }
+
+        updateMediaMetadata(null)
+
+        // 2. Pending Intents with Explicit Package to ensure Android 12+ Broadcast delivery
         val openAppIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -217,19 +338,19 @@ class MainActivity : FlutterActivity() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val prevIntent = Intent(ACTION_PREVIOUS)
+        val prevIntent = Intent(ACTION_PREVIOUS).apply { setPackage(packageName) }
         val prevPendingIntent = PendingIntent.getBroadcast(
             this, 1, prevIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val playPauseIntent = Intent(ACTION_PLAY_PAUSE)
+        val playPauseIntent = Intent(ACTION_PLAY_PAUSE).apply { setPackage(packageName) }
         val playPausePendingIntent = PendingIntent.getBroadcast(
             this, 2, playPauseIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val nextIntent = Intent(ACTION_NEXT)
+        val nextIntent = Intent(ACTION_NEXT).apply { setPackage(packageName) }
         val nextPendingIntent = PendingIntent.getBroadcast(
             this, 3, nextIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -254,6 +375,7 @@ class MainActivity : FlutterActivity() {
             .addAction(android.R.drawable.ic_media_next, "Next", nextPendingIntent)
             .setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle()
+                    .setMediaSession(mediaSession?.sessionToken)
                     .setShowActionsInCompactView(0, 1, 2)
             )
 
@@ -267,16 +389,19 @@ class MainActivity : FlutterActivity() {
                 try {
                     val url = URL(coverUrl)
                     val conn = url.openConnection() as HttpURLConnection
-                    conn.connectTimeout = 3000
-                    conn.readTimeout = 3000
+                    conn.connectTimeout = 4000
+                    conn.readTimeout = 4000
                     conn.doInput = true
                     conn.connect()
                     val input: InputStream = conn.inputStream
                     val bitmap: Bitmap? = BitmapFactory.decodeStream(input)
                     if (bitmap != null) {
-                        builder.setLargeIcon(bitmap)
-                        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            notificationManager.notify(PLAYBACK_NOTIFICATION_ID, builder.build())
+                        runOnUiThread {
+                            updateMediaMetadata(bitmap)
+                            builder.setLargeIcon(bitmap)
+                            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                notificationManager.notify(PLAYBACK_NOTIFICATION_ID, builder.build())
+                            }
                         }
                     }
                 } catch (_: Exception) {}
@@ -285,6 +410,12 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun hideMediaNotification() {
+        val stateBuilder = PlaybackStateCompat.Builder()
+            .setActions(0)
+            .setState(PlaybackStateCompat.STATE_STOPPED, 0, 0f)
+        mediaSession?.setPlaybackState(stateBuilder.build())
+        mediaSession?.isActive = false
+
         val notificationManager = NotificationManagerCompat.from(this)
         notificationManager.cancel(PLAYBACK_NOTIFICATION_ID)
     }

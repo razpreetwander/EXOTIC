@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../screens/settings_screen.dart';
+import '../screens/settings_subpages.dart';
+import '../screens/recently_played_screen.dart';
 import '../providers/admin_provider.dart';
 import '../providers/music_library_provider.dart';
-import '../providers/audio_player_provider.dart';
 import '../providers/settings_provider.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -14,20 +15,22 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final adminProvider = Provider.of<AdminProvider>(context);
     final libraryProvider = Provider.of<MusicLibraryProvider>(context);
-    final playerProvider = Provider.of<AudioPlayerProvider>(context);
     final settings = Provider.of<SettingsProvider>(context);
 
     return Drawer(
-      backgroundColor: const Color(0xFF1E1F24),
+      backgroundColor: const Color(0xFF181818),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Drawer Header: View Profile Action
+            // Drawer Header: Profile Info -> Opens AccountSettingsScreen
             GestureDetector(
               onTap: () {
                 Navigator.pop(context);
-                _showProfileDialog(context, libraryProvider, settings);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AccountSettingsScreen()),
+                );
               },
               child: Container(
                 color: Colors.transparent,
@@ -38,15 +41,24 @@ class AppDrawer extends StatelessWidget {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: adminProvider.themeAccentColor.withValues(alpha: 0.6), width: 1.5),
                         boxShadow: [
-                          BoxShadow(color: adminProvider.themeAccentColor.withValues(alpha: 0.2), blurRadius: 10),
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                            blurRadius: 10,
+                          ),
                         ],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(15),
-                        child: Image.asset('assets/images/app_logo.png', fit: BoxFit.cover),
+                      child: Center(
+                        child: Text(
+                          settings.username.isNotEmpty ? settings.username[0].toUpperCase() : 'U',
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 22,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -66,7 +78,7 @@ class AppDrawer extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           const Text(
-                            'View profile',
+                            'View profile & account',
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
@@ -83,25 +95,31 @@ class AppDrawer extends StatelessWidget {
 
             const Divider(color: Colors.white10, height: 1),
 
-            // Menu Item 1: Add Account
+            // Menu Item 1: Switch / Add Profile
             ListTile(
-              leading: const Icon(Icons.add_circle_outline, color: Colors.white, size: 24),
-              title: const Text('Add account', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-              subtitle: const Text('Switch or add secondary profile', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              leading: const Icon(Icons.person_add_alt, color: Colors.white, size: 24),
+              title: const Text('Switch Profile', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+              subtitle: const Text('Change display username', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               onTap: () {
                 Navigator.pop(context);
-                _showAddAccountDialog(context, settings);
+                _showSwitchProfileSheet(context, settings);
               },
             ),
 
-            // Menu Item 2: Recents
+            // Menu Item 2: Recents -> Dedicated RecentlyPlayedScreen
             ListTile(
               leading: const Icon(Icons.history, color: Colors.white, size: 24),
               title: const Text('Recents', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-              subtitle: Text('${libraryProvider.recentlyPlayed.length} recently played tracks', style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              subtitle: Text(
+                '${libraryProvider.recentlyPlayed.length} recently played tracks',
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              ),
               onTap: () {
                 Navigator.pop(context);
-                _showRecentsDialog(context, libraryProvider, playerProvider);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const RecentlyPlayedScreen()),
+                );
               },
             ),
 
@@ -109,10 +127,15 @@ class AppDrawer extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.campaign_outlined, color: Colors.white, size: 24),
               title: const Text('Your Updates', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-              subtitle: Text(adminProvider.announcementMessage.isNotEmpty ? adminProvider.announcementMessage : 'No new updates', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              subtitle: Text(
+                adminProvider.announcementMessage.isNotEmpty ? adminProvider.announcementMessage : 'No new updates',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              ),
               onTap: () {
                 Navigator.pop(context);
-                _showUpdatesDialog(context, adminProvider);
+                _showUpdatesSheet(context, adminProvider);
               },
             ),
 
@@ -128,13 +151,13 @@ class AppDrawer extends StatelessWidget {
             ),
 
             const Spacer(),
-            
+
             // Footer App Info
             const Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                'EXOTIC Global Music v2.5.0\nPowered by Google Drive & Firebase',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.4),
+                'EXOTIC Music v1.0.0\nPure JioSaavn 320kbps Audio Engine • Zero Ads',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 11, height: 1.4),
               ),
             ),
           ],
@@ -143,118 +166,164 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  void _showProfileDialog(BuildContext context, MusicLibraryProvider lib, SettingsProvider settings) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: AppColors.primary,
-              child: Text(
-                settings.username.isNotEmpty ? settings.username[0].toUpperCase() : 'U',
-                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                '${settings.username} Profile',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Account Tier: VIP Premium Member', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
-            const SizedBox(height: 8),
-            Text('Liked Songs: ${lib.likedSongs.length}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-            Text('Custom Playlists: ${lib.userPlaylists.length}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-            Text('Recently Listened: ${lib.recentlyPlayed.length}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close', style: TextStyle(color: Colors.white))),
-        ],
-      ),
-    );
-  }
+  void _showSwitchProfileSheet(BuildContext context, SettingsProvider settings) {
+    final textController = TextEditingController(text: settings.username);
 
-  void _showAddAccountDialog(BuildContext context, SettingsProvider settings) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('Add / Switch Account', style: TextStyle(color: Colors.white, fontSize: 16)),
-        content: Text('Multi-account sync enabled. You are currently logged in as primary account: ${settings.username}.', style: const TextStyle(color: Colors.white70, fontSize: 13)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK', style: TextStyle(color: AppColors.primary))),
-        ],
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF181818),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-    );
-  }
-
-  void _showRecentsDialog(BuildContext context, MusicLibraryProvider lib, AudioPlayerProvider player) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('Recently Played Tracks', style: TextStyle(color: Colors.white, fontSize: 16)),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: 260,
-          child: lib.recentlyPlayed.isEmpty
-              ? const Center(child: Text('No recents yet', style: TextStyle(color: Colors.white54)))
-              : ListView.builder(
-                  itemCount: lib.recentlyPlayed.length,
-                  itemBuilder: (c, idx) {
-                    final song = lib.recentlyPlayed[idx];
-                    return ListTile(
-                      dense: true,
-                      leading: Image.network(song.coverUrl, width: 36, height: 36, fit: BoxFit.cover),
-                      title: Text(song.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                      subtitle: Text(song.artist, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        player.playSong(song, contextPlaylist: lib.recentlyPlayed);
-                      },
-                    );
-                  },
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          left: 20,
+          right: 20,
+          top: 16,
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
+              ),
+              const Text(
+                'Switch Profile Name',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Enter a new display name for your profile',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: textController,
+                autofocus: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: 'Username',
+                  labelStyle: const TextStyle(color: Colors.white60),
+                  prefixIcon: const Icon(Icons.person, color: AppColors.primary),
+                  filled: true,
+                  fillColor: const Color(0xFF222222),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () {
+                    final name = textController.text.trim();
+                    if (name.isNotEmpty) {
+                      settings.setUsername(name);
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Switched profile to $name')),
+                      );
+                    }
+                  },
+                  child: const Text('Save & Switch', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close', style: TextStyle(color: Colors.white))),
-        ],
       ),
     );
   }
 
-  void _showUpdatesDialog(BuildContext context, AdminProvider admin) {
-    showDialog(
+  void _showUpdatesSheet(BuildContext context, AdminProvider admin) {
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Row(
-          children: [
-            Icon(Icons.campaign, color: AppColors.primary),
-            SizedBox(width: 8),
-            Text('Live App Broadcasts', style: TextStyle(color: Colors.white, fontSize: 16)),
-          ],
+      backgroundColor: const Color(0xFF181818),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Row(
+                children: const [
+                  Icon(Icons.campaign, color: AppColors.primary, size: 24),
+                  SizedBox(width: 10),
+                  Text(
+                    'Live Updates & Announcements',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF222222),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: Text(
+                  admin.announcementMessage.isNotEmpty
+                      ? admin.announcementMessage
+                      : 'Welcome to EXOTIC Music! Enjoy unlimited streaming, zero advertisements, and pure 320kbps JioSaavn master audio.',
+                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Got It', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ),
         ),
-        content: Text(
-          admin.announcementMessage.isNotEmpty ? admin.announcementMessage : 'No active announcements broadcasted by Admin right now.',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it', style: TextStyle(color: AppColors.primary))),
-        ],
       ),
     );
   }

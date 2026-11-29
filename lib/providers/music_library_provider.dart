@@ -174,9 +174,15 @@ class MusicLibraryProvider with ChangeNotifier {
   void logRecentlyPlayed(Song song) {
     _recentlyPlayed.removeWhere((s) => s.id == song.id);
     _recentlyPlayed.insert(0, song);
-    if (_recentlyPlayed.length > 20) {
-      _recentlyPlayed = _recentlyPlayed.sublist(0, 20);
+    if (_recentlyPlayed.length > 30) {
+      _recentlyPlayed = _recentlyPlayed.sublist(0, 30);
     }
+    _savePrefs();
+    notifyListeners();
+  }
+
+  void clearRecentlyPlayed() {
+    _recentlyPlayed.clear();
     _savePrefs();
     notifyListeners();
   }

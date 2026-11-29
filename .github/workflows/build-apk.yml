@@ -103,14 +103,13 @@ jobs:
           name: Exotic Music v1.0.0 (Build ${{ github.run_number }})
           body: |
             ### 🎵 Exotic Music App — Build ${{ github.run_number }}
-            - **Signed Production Release**: Signed with official `exotic-music.keystore`.
-            - **Google Play App Bundle (.aab)**: Production bundle ready for Google Play Store upload.
-            - **Release APK (.apk)**: Direct installable release package.
-            - **Pure JioSaavn 320kbps Audio Engine**: High fidelity direct streaming.
-            - **Fixed Queue & Sequential Playback**: Tap any song in queue or let current song complete to auto-play smoothly.
-            - **Synchronized Centered Lyrics**: Active orange lyric line locked smoothly to the center of the screen.
-            - **Language Strict Separation**: English home feed shows 100% English songs; Punjabi feed shows 100% Punjabi songs.
-            - **Verified Artist Profiles**: Top Punjabi and international artists with HD circular avatars.
+            - **Android Quick Settings & Lockscreen Media Player**: Integrated `MediaSessionCompat` for the modern Android 11-15 Quick Settings Media Carousel with seeking bar and functional playback controls.
+            - **Notification Controls Fix**: Previous, Play/Pause, and Next buttons now execute flawlessly in background via explicit package intents.
+            - **Dedicated Dark Settings Subpages**: Replaced all popup dialogs with native, full-screen dark interfaces (`#121212`) for Account, Content & Display, Privacy, Playback, Notifications, Data Saver, Streaming, and About.
+            - **Dedicated Recently Played Screen**: High contrast track list with cover art, Play All, shuffle, and clear history.
+            - **Clean App Drawer**: Profile letters, dark switch profile sheet, live broadcasts, and direct navigation.
+            - **Pure JioSaavn 320kbps Audio Engine**: 100% Free Forever • Zero Ads.
+            - **Signed Production Release**: Signed with official `exotic-music.keystore` (AAB & APK).
           files: |
             build/app/outputs/bundle/release/app-release.aab
             build/app/outputs/flutter-apk/app-release.apk

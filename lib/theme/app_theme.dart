@@ -60,6 +60,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(8),
         ),
       ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: Color(0xFF181818),
+        surfaceTintColor: Colors.transparent,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Color(0xFF181818),
+        surfaceTintColor: Colors.transparent,
+      ),
       sliderTheme: SliderThemeData(
         activeTrackColor: AppColors.primary,
         inactiveTrackColor: Colors.white24,
