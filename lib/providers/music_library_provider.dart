@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/song_model.dart';
 import '../models/playlist_model.dart';
+import '../models/artist_model.dart';
 import '../data/music_data.dart';
 
 class MusicLibraryProvider with ChangeNotifier {
   List<Song> _likedSongs = [];
   List<Song> _recentlyPlayed = [];
   List<Playlist> _userPlaylists = [];
+  List<Artist> _userArtists = [];
   String _searchQuery = '';
   String _selectedGenre = 'All';
 
@@ -16,6 +18,7 @@ class MusicLibraryProvider with ChangeNotifier {
   List<Song> get likedSongs => _likedSongs;
   List<Song> get recentlyPlayed => _recentlyPlayed;
   List<Playlist> get userPlaylists => _userPlaylists;
+  List<Artist> get userArtists => _userArtists;
   String get searchQuery => _searchQuery;
   String get selectedGenre => _selectedGenre;
 
@@ -90,6 +93,16 @@ class MusicLibraryProvider with ChangeNotifier {
       );
     }).toList();
 
+    // 4. Load followed artists JSON
+    final artistsJson = prefs.getStringList('user_artists_json') ?? [];
+    _userArtists = artistsJson.map((str) {
+      try {
+        return Artist.fromJson(jsonDecode(str));
+      } catch (_) {
+        return null;
+      }
+    }).whereType<Artist>().toList();
+
     notifyListeners();
   }
 
@@ -131,6 +144,10 @@ class MusicLibraryProvider with ChangeNotifier {
       });
     }).toList();
     await prefs.setStringList('user_playlists_json', playlistsData);
+
+    // Save user artists
+    final artistsData = _userArtists.map((a) => jsonEncode(a.toJson())).toList();
+    await prefs.setStringList('user_artists_json', artistsData);
   }
 
   bool isLiked(String songId) {
@@ -193,6 +210,30 @@ class MusicLibraryProvider with ChangeNotifier {
 
   void deletePlaylist(Playlist playlist) {
     _userPlaylists.removeWhere((p) => p.id == playlist.id);
+    _savePrefs();
+    notifyListeners();
+  }
+
+  void createPlaylistWithSongs(Playlist playlist) {
+    _userPlaylists.insert(0, playlist);
+    _savePrefs();
+    notifyListeners();
+  }
+
+  bool isFollowingArtist(String artistName) {
+    return _userArtists.any((a) => a.name.toLowerCase() == artistName.toLowerCase().trim());
+  }
+
+  void addArtist(Artist artist) {
+    if (!isFollowingArtist(artist.name)) {
+      _userArtists.insert(0, artist);
+      _savePrefs();
+      notifyListeners();
+    }
+  }
+
+  void removeArtist(String artistName) {
+    _userArtists.removeWhere((a) => a.name.toLowerCase() == artistName.toLowerCase().trim());
     _savePrefs();
     notifyListeners();
   }

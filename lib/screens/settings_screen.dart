@@ -54,51 +54,7 @@ class SettingsScreen extends StatelessWidget {
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
-                  // Free / VIP Account Banner + Go Premium Button
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    child: Column(
-                      children: [
-                        Text(
-                          settings.isVipActive ? 'VIP Premium Active' : 'Free account',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: settings.isVipActive ? AppColors.primary : Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: settings.isVipActive ? AppColors.primary : Colors.white,
-                            foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                          ),
-                          onPressed: () {
-                            settings.toggleVip(!settings.isVipActive);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  settings.isVipActive
-                                      ? 'VIP Premium Mode Activated!'
-                                      : 'Switched to Standard Tier',
-                                ),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            settings.isVipActive ? 'VIP Active ✅' : 'Go Premium',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
 
                   // 1. Account
                   _buildSettingTile(
@@ -181,19 +137,11 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => _showMediaQualitySheet(context, settings),
                   ),
 
-                  // 9. Advertisements
-                  _buildSettingTile(
-                    icon: Icons.subtitles_outlined,
-                    title: 'Advertisements',
-                    subtitle: settings.isVipActive ? 'Ad-Free Playback Active' : 'Personalized ads enabled',
-                    onTap: () => _showAdsDialog(context, settings),
-                  ),
-
-                  // 10. About & Support
+                  // 9. About & Support
                   _buildSettingTile(
                     icon: Icons.info_outline,
                     title: 'About and support',
-                    subtitle: 'Version 2.5.0 • Exotic Realtime Music Engine',
+                    subtitle: 'Version 1.0.0 • Exotic Realtime Music Engine',
                     onTap: () => _showAboutDialog(context),
                   ),
 
@@ -317,20 +265,6 @@ class SettingsScreen extends StatelessWidget {
                 labelStyle: TextStyle(color: Colors.white60),
                 prefixIcon: Icon(Icons.email, color: AppColors.primary, size: 20),
               ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                const Text('Membership: ', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                Text(
-                  settings.isVipActive ? 'VIP Premium' : 'Free Standard',
-                  style: TextStyle(
-                    color: settings.isVipActive ? AppColors.primary : Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
             ),
           ],
         ),
@@ -700,54 +634,21 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  void _showAdsDialog(BuildContext context, SettingsProvider settings) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('Advertisements', style: TextStyle(color: Colors.white, fontSize: 16)),
-        content: Text(
-          settings.isVipActive
-              ? 'Ad-free VIP playback is active for your account.'
-              : 'Standard account has personalized audio advertisements.',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showAboutDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('About EXOTIC Global Music', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        title: const Text('About EXOTIC Music', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Version: 2.5.0 (Build 2026.08)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
-            const Text('Engine: Google Drive v3 Direct Media API', style: TextStyle(color: Colors.white70, fontSize: 12)),
-            const SizedBox(height: 6),
-            const Text('Database: Firebase Realtime Database exoticglobalmusic', style: TextStyle(color: Colors.white70, fontSize: 12)),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.cloud_done, color: Colors.black, size: 18),
-              label: const Text('Test Media Engine Connection', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Media Engine & Firebase Connection Verified: 100% Online!')),
-                );
-              },
-            ),
+          children: const [
+            Text('Version: 1.0.0 (Production Release)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            SizedBox(height: 6),
+            Text('Engine: Pure JioSaavn 320kbps Audio Stream', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            SizedBox(height: 6),
+            Text('Experience: 100% Free Forever • Zero Ads • Unlimited Skips', style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600)),
           ],
         ),
         actions: [

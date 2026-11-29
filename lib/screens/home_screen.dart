@@ -363,19 +363,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      drawer: const AppDrawer(),
+      endDrawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
           children: [
-            // ================= TOP HEADER (Avatar + Filter Chips) =================
+            // ================= TOP HEADER (Filter Chips Left + Profile Avatar Right) =================
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Row(
                 children: [
-                  // Circular Profile Avatar with user initial
+                  // Filter Chips: All, Music (left side)
+                  _buildFilterChip('All'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Music'),
+                  const Spacer(),
+
+                  // Circular Profile Avatar with user initial (top right, opens right endDrawer)
                   Builder(
                     builder: (btnCtx) => GestureDetector(
-                      onTap: () => Scaffold.of(btnCtx).openDrawer(),
+                      onTap: () => Scaffold.of(btnCtx).openEndDrawer(),
                       child: CircleAvatar(
                         radius: 17,
                         backgroundColor: AppColors.primary,
@@ -387,26 +393,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 16,
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Horizontal Scrollable Filter Chips: All, Music, Podcasts, Audiobooks
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        children: [
-                          _buildFilterChip('All'),
-                          const SizedBox(width: 8),
-                          _buildFilterChip('Music'),
-                          const SizedBox(width: 8),
-                          _buildFilterChip('Podcasts'),
-                          const SizedBox(width: 8),
-                          _buildFilterChip('Audiobooks'),
-                        ],
                       ),
                     ),
                   ),
@@ -432,8 +418,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       slivers: [
                         if (_selectedFilter == 'All') ..._buildAllTabSlivers(playerProvider, libraryProvider, adminProvider, allAppSongs, playlists, artists, albums),
                         if (_selectedFilter == 'Music') ..._buildMusicTabSlivers(playerProvider, libraryProvider, allAppSongs),
-                        if (_selectedFilter == 'Podcasts') ..._buildPodcastsTabSlivers(playerProvider),
-                        if (_selectedFilter == 'Audiobooks') ..._buildAudiobooksTabSlivers(playerProvider),
 
                         const SliverToBoxAdapter(child: SizedBox(height: 120)),
                       ],

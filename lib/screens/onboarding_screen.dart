@@ -510,7 +510,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
               });
             } else if (page == 10) {
               Future.delayed(const Duration(milliseconds: 2200), () {
-                if (mounted && _currentPage == 10) _nextPage();
+                if (mounted && _currentPage == 10) _completeOnboarding();
               });
             }
           },
@@ -526,7 +526,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
             _buildPage8Languages(),
             _buildPage9Artists(),
             _buildPage10GreatPicks(),
-            _buildPage11VipOffer(),
           ],
         ),
       ),
@@ -1504,99 +1503,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 12),
               ),
-              onPressed: _nextPage,
+              onPressed: _completeOnboarding,
               child: const Text('Continue', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 11: VIP / REWARDS OFFER (Video Frame 01:24 - 01:27)
-  // =========================================================================
-  Widget _buildPage11VipOffer() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF6A0DAD), Color(0xFF121212)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
-      child: Column(
-        children: [
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.stars, color: AppColors.primary, size: 20),
-              SizedBox(width: 6),
-              Text('EXOTIC VIP • REWARDS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 1.1)),
-            ],
-          ),
-          const Spacer(),
-
-          const Text(
-            'No gatekeeping,\nonly Rewards 🎁',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Gift / Trophy Box Graphic
-          Container(
-            width: 140,
-            height: 140,
-            decoration: BoxDecoration(
-              color: const Color(0xFF28103A),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.primary.withOpacity(0.4)),
-            ),
-            child: const Center(
-              child: Icon(Icons.card_giftcard, color: AppColors.primary, size: 68),
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          const Text(
-            "I know, we're nice. Now access unlimited ad-free music streams, master audio & offline downloads with VIP Rewards!",
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
-          ),
-          const Spacer(),
-
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-              ),
-              onPressed: _completeOnboarding,
-              child: const Text('EXPLORE NOW', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          GestureDetector(
-            onTap: _completeOnboarding,
-            child: const Text(
-              'Dismiss',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
       ),
     );
   }

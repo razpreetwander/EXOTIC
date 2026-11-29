@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/audio_player_provider.dart';
 import '../providers/music_library_provider.dart';
-import '../providers/admin_provider.dart';
+import '../providers/settings_provider.dart';
 import '../theme/app_colors.dart';
 import 'artist_profile_screen.dart';
 import 'playlist_detail_screen.dart';
 import '../models/playlist_model.dart';
-import '../widgets/create_playlist_dialog.dart';
 import 'local_music_screen.dart';
+import 'add_artist_screen.dart';
+import 'create_playlist_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   final VoidCallback? onOpenDrawer;
@@ -26,12 +27,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final libraryProvider = Provider.of<MusicLibraryProvider>(context);
-    final playerProvider = Provider.of<AudioPlayerProvider>(context);
-    final adminProvider = Provider.of<AdminProvider>(context);
+    final settings = Provider.of<SettingsProvider>(context);
 
     final likedSongs = libraryProvider.likedSongs;
-    final artists = adminProvider.artistsCatalog;
-    final playlists = adminProvider.playlistsCatalog;
+    final userPlaylists = libraryProvider.userPlaylists;
+    final userArtists = libraryProvider.userArtists;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -44,13 +44,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: widget.onOpenDrawer ?? () => Scaffold.of(context).openDrawer(),
-                    child: const CircleAvatar(
+                    onTap: widget.onOpenDrawer ?? () => Scaffold.of(context).openEndDrawer(),
+                    child: CircleAvatar(
                       radius: 18,
                       backgroundColor: AppColors.primary,
                       child: Text(
-                        'A',
-                        style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16),
+                        settings.username.isNotEmpty ? settings.username[0].toUpperCase() : 'U',
+                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16),
                       ),
                     ),
                   ),
@@ -211,9 +211,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       },
                     ),
 
-                  // 2. User Created Custom Playlists
+                  // 2. User Created Custom Playlists (starts empty, user adds via "Add playlist")
                   if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
-                    ...libraryProvider.userPlaylists.map((userPl) => ListTile(
+                    ...userPlaylists.map((userPl) => ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: ClipRRect(
                             borderRadius: BorderRadius.circular(4),
@@ -237,33 +237,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           },
                         )),
 
-                  // 3. Featured Playlists Catalog
-                  if (_selectedFilter == 'All' || _selectedFilter == 'Playlists')
-                    ...playlists.map((playlist) => ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.network(
-                              playlist.coverUrl,
-                              width: 54,
-                              height: 54,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(color: AppColors.surface, child: const Icon(Icons.music_note, color: Colors.white)),
-                            ),
-                          ),
-                          title: Text(playlist.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                          subtitle: Text('Playlist • (${playlist.songs.length} songs)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => PlaylistDetailScreen(playlist: playlist),
-                              ),
-                            );
-                          },
-                        )),
-
-                  if (_selectedFilter == 'Playlists' && playlists.isEmpty && libraryProvider.userPlaylists.isEmpty)
+                  if (_selectedFilter == 'Playlists' && userPlaylists.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
                       child: Center(
@@ -271,17 +245,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           children: [
                             Icon(Icons.queue_music, color: Colors.white38, size: 48),
                             SizedBox(height: 12),
-                            Text('No playlists yet', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                            Text('No custom playlists yet', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                             SizedBox(height: 6),
-                            Text('Tap + in top right to create your first playlist', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                            Text('Tap "Add playlist" below to create one', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
                         ),
                       ),
                     ),
 
-                  // 3. Artists List (Clean Avatars without dummy data)
+                  // 3. User Added Artists (starts empty, user adds via "Add artist")
                   if (_selectedFilter == 'All' || _selectedFilter == 'Artists')
-                    ...artists.map((artist) => ListTile(
+                    ...userArtists.map((artist) => ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             radius: 27,
@@ -304,7 +278,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           },
                         )),
 
-                  if (_selectedFilter == 'Artists' && artists.isEmpty)
+                  if (_selectedFilter == 'Artists' && userArtists.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
                       child: Center(
@@ -314,21 +288,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             SizedBox(height: 12),
                             Text('No followed artists yet', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                             SizedBox(height: 6),
-                            Text('Search for artists and tap Follow to see them here', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                            Text('Tap "Add artist" below to follow your favorites', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
                         ),
                       ),
                     ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
-                  // 4. Bottom Action Tiles with WORKING ACTION CALLBACKS!
-                  _buildBottomActionTile(Icons.add, 'Add artists', () => _showAddArtistsDialog(context, adminProvider)),
-                  _buildBottomActionTile(Icons.add, 'Add podcasts', () => _showAddPodcastsDialog(context, adminProvider, playerProvider)),
-                  _buildBottomActionTile(Icons.add, 'Add events and venues', () => _showAddEventsDialog(context)),
-                  _buildBottomActionTile(Icons.move_to_inbox_outlined, 'Import your music', () {
-                    showDialog(context: context, builder: (_) => const CreatePlaylistDialog());
-                  }),
+                  // 4. Exactly Three Working Action Tiles
+                  _buildBottomActionTile(
+                    Icons.person_add_alt_1_outlined,
+                    'Add artist',
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddArtistScreen())),
+                  ),
+                  _buildBottomActionTile(
+                    Icons.playlist_add,
+                    'Add playlist',
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePlaylistScreen())),
+                  ),
+                  _buildBottomActionTile(
+                    Icons.file_download_outlined,
+                    'Import music',
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LocalMusicScreen())),
+                  ),
 
                   const SizedBox(height: 100),
                 ],
@@ -447,100 +430,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  void _showAddArtistsDialog(BuildContext context, AdminProvider admin) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('Follow Premier Artists', style: TextStyle(color: Colors.white, fontSize: 16)),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: 250,
-          child: ListView.builder(
-            itemCount: admin.artistsCatalog.length,
-            itemBuilder: (c, i) {
-              final artist = admin.artistsCatalog[i];
-              return ListTile(
-                dense: true,
-                leading: CircleAvatar(radius: 18, backgroundImage: NetworkImage(artist.imageUrl)),
-                title: Text(artist.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                trailing: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Following ${artist.name}!')));
-                  },
-                  child: const Text('Follow', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                ),
-              );
-            },
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close', style: TextStyle(color: Colors.white))),
-        ],
-      ),
-    );
-  }
-
-  void _showAddPodcastsDialog(BuildContext context, AdminProvider admin, AudioPlayerProvider player) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('Podcasts & Shows Catalog', style: TextStyle(color: Colors.white, fontSize: 16)),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: 300,
-          child: admin.podcastsCatalog.isEmpty
-              ? const Center(child: Text('No podcasts published yet. Admin can add podcasts in Admin Panel!', style: TextStyle(color: Colors.white54, fontSize: 12)))
-              : ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: admin.podcastsCatalog.length,
-                  itemBuilder: (c, i) {
-                    final pod = admin.podcastsCatalog[i];
-                    return ListTile(
-                      dense: true,
-                      leading: ClipRRect(borderRadius: BorderRadius.circular(6), child: Image.network(pod.coverUrl, width: 36, height: 36, fit: BoxFit.cover)),
-                      title: Text(pod.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                      subtitle: Text('${pod.publisher} • ${pod.episodes.length} episodes', style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.play_circle_fill, color: AppColors.primary, size: 28),
-                        onPressed: () {
-                          if (pod.episodes.isNotEmpty) {
-                            player.playPlaylist(pod.episodes);
-                            Navigator.pop(ctx);
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playing Podcast "${pod.title}" episodes!')));
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Podcast has no episode tracks yet!')));
-                          }
-                        },
-                      ),
-                    );
-                  },
-                ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close', style: TextStyle(color: Colors.white))),
-        ],
-      ),
-    );
-  }
-
-  void _showAddEventsDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F24),
-        title: const Text('Live Concerts & Events', style: TextStyle(color: Colors.white, fontSize: 16)),
-        content: const Text('No upcoming live tour dates near your location right now.', style: TextStyle(color: Colors.white70, fontSize: 13)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK', style: TextStyle(color: AppColors.primary))),
-        ],
-      ),
-    );
-  }
-
-  /// Plus (+) Button Modal Bottom Sheet (Exact match for Screenshot 3)
+  /// Plus (+) Button Modal Bottom Sheet
   void _showPlusMenuModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -554,32 +444,32 @@ class _LibraryScreenState extends State<LibraryScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildPlusMenuItem(
-              icon: Icons.music_note,
+              icon: Icons.playlist_add,
               title: 'Playlist',
-              subtitle: 'Create a playlist with songs or episodes',
+              subtitle: 'Create a playlist and add songs in full screen',
               onTap: () {
                 Navigator.pop(ctx);
-                showDialog(context: context, builder: (_) => const CreatePlaylistDialog());
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePlaylistScreen()));
               },
             ),
             const SizedBox(height: 16),
             _buildPlusMenuItem(
-              icon: Icons.groups_outlined,
-              title: 'Collaborative playlist',
-              subtitle: 'Create a playlist together with friends',
+              icon: Icons.person_add_alt_1_outlined,
+              title: 'Add artist',
+              subtitle: 'Pick and follow favorite artists in your library',
               onTap: () {
                 Navigator.pop(ctx);
-                showDialog(context: context, builder: (_) => const CreatePlaylistDialog());
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const AddArtistScreen()));
               },
             ),
             const SizedBox(height: 16),
             _buildPlusMenuItem(
-              icon: Icons.bubble_chart_outlined,
-              title: 'Blend',
-              subtitle: 'Combine your friends\' tastes into a playlist',
+              icon: Icons.file_download_outlined,
+              title: 'Import music',
+              subtitle: 'Scan and browse local songs on your device',
               onTap: () {
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Blend playlist invited successfully!')));
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const LocalMusicScreen()));
               },
             ),
             const SizedBox(height: 24),

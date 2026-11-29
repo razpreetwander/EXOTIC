@@ -197,27 +197,8 @@ class AdminProvider with ChangeNotifier {
     // Fetch live data from New Firebase Realtime Database (exoticglobalmusic) asynchronously!
     _syncFromFirebase();
 
-    // Initialize Default Playlists if empty
-    if (_playlistsCatalog.isEmpty) {
-      _playlistsCatalog = [
-        Playlist(
-          id: 'pl_01',
-          title: 'Cyberpunk Synth Beats',
-          description: 'High energy futuristic synthwave & electronic dance tracks.',
-          coverUrl: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?q=80&w=800',
-          genreTag: 'Electronic',
-          songs: allAppSongs.take(3).toList(),
-        ),
-        Playlist(
-          id: 'pl_02',
-          title: 'Bollywood Hits 2026',
-          description: 'Top trending soulful Bollywood romantic anthems.',
-          coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=800',
-          genreTag: 'Bollywood',
-          songs: allAppSongs.where((s) => s.genre.contains('Bollywood')).toList(),
-        ),
-      ];
-    }
+    // Playlists catalog initialized empty (user creates own playlists)
+    _playlistsCatalog = [];
 
     // Initialize Default Albums if empty
     if (_albumsCatalog.isEmpty) {
