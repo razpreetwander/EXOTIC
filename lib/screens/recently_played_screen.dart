@@ -236,8 +236,8 @@ class RecentlyPlayedScreen extends StatelessWidget {
                               const SizedBox(width: 4),
                               IconButton(
                                 icon: Icon(
-                                  library.isLiked(song) ? Icons.favorite : Icons.favorite_border,
-                                  color: library.isLiked(song) ? AppColors.primary : Colors.white38,
+                                  library.isLiked(song.id) ? Icons.favorite : Icons.favorite_border,
+                                  color: library.isLiked(song.id) ? AppColors.primary : Colors.white38,
                                   size: 18,
                                 ),
                                 onPressed: () => library.toggleLike(song),
