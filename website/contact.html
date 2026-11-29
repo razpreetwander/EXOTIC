@@ -4,216 +4,240 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact & Support — Exotic Music</title>
-  <meta name="description" content="Contact the Exotic Music team, submit bug reports, request new features, or find answers to frequently asked questions.">
+  <meta name="description" content="Official customer care and support desk for Exotic Music by XSUPREME. Submit inquiries, bug reports, and browse frequently asked questions.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    .faq-item {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--card-radius);
-      margin-bottom: 14px;
-      overflow: hidden;
-      transition: var(--transition);
-    }
-    .faq-question {
-      padding: 20px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 1.05rem;
-      user-select: none;
-    }
-    .faq-question:hover {
-      color: var(--primary);
-    }
-    .faq-arrow {
-      transition: transform 0.3s ease;
-      font-size: 18px;
-    }
-    .faq-item.active .faq-arrow {
-      transform: rotate(180deg);
-      color: var(--primary);
-    }
-    .faq-answer {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.35s ease, padding 0.35s ease;
-      padding: 0 24px;
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      line-height: 1.7;
-    }
-    .faq-item.active .faq-answer {
-      max-height: 300px;
-      padding: 0 24px 22px;
-    }
-  </style>
 </head>
 <body>
-  <div class="ambient-glow"></div>
+  <div class="bg-glow-top"></div>
 
   <!-- Header -->
   <header class="site-header">
-    <div class="container nav-wrapper">
-      <a href="index.html" class="brand-logo">
-        <img src="assets/logo.svg" alt="Exotic Music">
+    <div class="container nav-row">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#000000">
+            <path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/>
+          </svg>
+        </div>
+        <div class="brand-name">EXOTIC <span>MUSIC</span></div>
       </a>
+
       <nav>
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="index.html" class="nav-link">Home</a></li>
-          <li><a href="privacy-policy.html" class="nav-link">Privacy Policy</a></li>
-          <li><a href="terms.html" class="nav-link">Terms</a></li>
-          <li><a href="data-deletion.html" class="nav-link">Data Deletion</a></li>
-          <li><a href="contact.html" class="nav-link active">Support</a></li>
+        <ul class="nav-links" id="navLinks">
+          <li class="nav-item"><a href="index.html">Overview</a></li>
+          <li class="nav-item"><a href="index.html#features">Features</a></li>
+          <li class="nav-item"><a href="about.html">About</a></li>
+          <li class="nav-item"><a href="privacy-policy.html">Privacy</a></li>
+          <li class="nav-item"><a href="terms.html">Terms</a></li>
+          <li class="nav-item"><a href="contact.html" class="active">Support</a></li>
         </ul>
       </nav>
-      <div class="nav-actions">
-        <a href="index.html#download" class="btn btn-primary">Download App</a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+
+      <div class="nav-btn-wrap">
+        <a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank" class="btn-playstore" title="Get it on Google Play">
+          <svg class="btn-playstore-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M3.609 1.814L13.792 12 3.61 22.186a2.38 2.38 0 0 1-.61-.715V2.529c.197-.289.412-.537.61-.715z" fill="#00E5FF"/>
+            <path d="M14.914 13.12l2.12-2.12-10.42-6.016 8.3 8.136z" fill="#FFD600"/>
+            <path d="M17.741 10.292l3.181 1.836c.804.464.804 1.22 0 1.684l-3.181 1.836-2.12-2.12 2.12-2.236z" fill="#FF1744"/>
+            <path d="M14.914 13.12l-8.3 8.137 10.42-6.017-2.12-2.12z" fill="#00E676"/>
+          </svg>
+          <div class="btn-playstore-text">
+            <span class="subtext">GET IT ON</span>
+            <span class="maintext">Google Play</span>
+          </div>
+        </a>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+          </svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Title Header -->
-  <section class="legal-header">
-    <div class="container">
-      <span class="legal-badge">Help Center & Community</span>
-      <h1 class="legal-title">Contact & Support</h1>
-      <p class="legal-updated">Have a question, feedback, or a feature suggestion? We'd love to hear from you.</p>
+  <!-- Title -->
+  <section class="page-header container">
+    <div class="badge-pill">
+      <span class="badge-dot"></span>
+      CUSTOMER DESK & SUPPORT
     </div>
+    <h1 class="page-title">Contact & Support</h1>
+    <p class="page-subtitle">Have a question, feedback, or a feature suggestion? The XSUPREME team is here to assist.</p>
   </section>
 
   <!-- Content -->
-  <main class="legal-body">
-    <!-- Contact / Feedback Form -->
-    <div class="form-card" style="margin-top: 0;">
-      <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 8px;">Send Us a Message</h2>
-      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 24px;">
-        Fill out this quick form and our developer team will get back to you promptly.
+  <main class="container-narrow legal-section">
+    <!-- Message Form -->
+    <div class="form-box" style="margin-top: 0;">
+      <h2 style="font-size: 1.65rem; font-weight: 800; margin-bottom: 8px;">Send Us a Message</h2>
+      <p style="color: var(--text-gray); font-size: 0.98rem; margin-bottom: 26px;">
+        Submit your inquiry and our support team will respond promptly.
       </p>
 
       <div id="contactSuccessMsg" style="display: none; margin-bottom: 20px;"></div>
 
       <form id="contactForm">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
           <div class="form-group">
             <label for="cName" class="form-label">Your Name</label>
-            <input type="text" id="cName" class="form-input" placeholder="e.g. John Doe" required>
+            <input type="text" id="cName" class="form-control" placeholder="e.g. John Doe" required>
           </div>
           <div class="form-group">
             <label for="cEmail" class="form-label">Your Email</label>
-            <input type="email" id="cEmail" class="form-input" placeholder="e.g. name@example.com" required>
+            <input type="email" id="cEmail" class="form-control" placeholder="e.g. name@example.com" required>
           </div>
         </div>
 
         <div class="form-group">
           <label for="cTopic" class="form-label">Inquiry Category</label>
-          <select id="cTopic" class="form-select">
+          <select id="cTopic" class="form-control">
             <option value="General Support">General Support & Question</option>
             <option value="Bug Report">Bug Report / Technical Issue</option>
-            <option value="Audio Quality">Audio Quality & Streaming Feedback</option>
+            <option value="Audio Streaming">Audio Streaming & Bitrate Feedback</option>
             <option value="Feature Request">Feature Request / Suggestion</option>
-            <option value="Artist Inquiry">Artist Catalog & Verification</option>
+            <option value="Business Partnership">Partnership & Business Inquiries</option>
           </select>
         </div>
 
         <div class="form-group">
           <label for="cSubject" class="form-label">Subject</label>
-          <input type="text" id="cSubject" class="form-input" placeholder="Brief summary of your inquiry..." required>
+          <input type="text" id="cSubject" class="form-control" placeholder="Brief subject..." required>
         </div>
 
         <div class="form-group">
           <label for="cMessage" class="form-label">Message Details</label>
-          <textarea id="cMessage" class="form-textarea" placeholder="Describe the issue or suggestion with as much detail as possible..." required></textarea>
+          <textarea id="cMessage" class="form-control" placeholder="Describe your question or feedback..." required></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 16px;">
           Send Message
         </button>
       </form>
     </div>
 
-    <!-- Frequently Asked Questions (FAQ) -->
-    <div style="margin-top: 50px;">
-      <h2 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 24px; text-align: center;">Frequently Asked Questions</h2>
-
-      <div class="faq-item active">
-        <div class="faq-question">
-          <span>Is Exotic Music truly 100% free with no subscriptions?</span>
-          <span class="faq-arrow">&#9662;</span>
-        </div>
-        <div class="faq-answer">
-          Yes, completely! Exotic Music has zero subscription tiers, zero credit card requirements, and zero intrusive ads between songs. All 100M+ tracks and studio 320kbps streams are completely free for everyone.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>How does 320kbps audio quality compare to other streaming apps?</span>
-          <span class="faq-arrow">&#9662;</span>
-        </div>
-        <div class="faq-answer">
-          Most mainstream streaming platforms limit free accounts to 96kbps or 128kbps low-bitrate streams, saving 320kbps for paid premium tiers. Exotic Music provides maximum 320kbps AAC studio fidelity out-of-the-box for all users with wide dynamic range and punchy bass.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Can I play music downloaded on my phone storage?</span>
-          <span class="faq-arrow">&#9662;</span>
-        </div>
-        <div class="faq-answer">
-          Yes! Exotic Music includes a dedicated local audio player. Open the app and tap the "Local" chip on the Home screen or go to Library &rarr; Local Music to scan your phone's storage for MP3, WAV, FLAC, and AAC files.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Does the app continue playing when screen is locked?</span>
-          <span class="faq-arrow">&#9662;</span>
-        </div>
-        <div class="faq-answer">
-          Yes. Exotic Music uses native Android MediaSession integration with foreground services. You get full lockscreen album art, progress bar, play/pause, and next/prev controls in your notification panel.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Where can I download the latest release?</span>
-          <span class="faq-arrow">&#9662;</span>
-        </div>
-        <div class="faq-answer">
-          You can download the official signed APK directly from our <a href="index.html#download" style="color: var(--primary);">Home Page Download Section</a> or from the official <a href="https://github.com/razpreetwander/EXOTIC/releases" style="color: var(--primary);" target="_blank">GitHub Releases</a>.
-        </div>
+    <!-- Direct Email & Social Contacts -->
+    <div class="legal-card" style="margin-top: 36px; text-align: center;">
+      <h2 style="justify-content: center;">Direct Support Desk</h2>
+      <p style="margin-bottom: 24px;">For urgent developer inquiries or partnership requests:</p>
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+        <a href="mailto:owner@xsupreme.world" class="btn-playstore" style="padding: 12px 24px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          owner@xsupreme.world
+        </a>
+        <a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank" class="btn-instagram">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          DM on Instagram @exoticmxsic
+        </a>
       </div>
     </div>
 
-    <!-- Direct Email Card -->
-    <div class="legal-card" style="margin-top: 40px; text-align: center;">
-      <h2>Need Direct Technical Support?</h2>
-      <p style="margin-bottom: 20px;">Email our developer support desk directly at:</p>
-      <a href="mailto:support@exoticmusic.app" class="btn btn-outline" style="font-size: 1rem; padding: 12px 28px;">
-        support@exoticmusic.app
-      </a>
+    <!-- Frequently Asked Questions -->
+    <div class="faq-wrap">
+      <h2 style="font-size: 1.85rem; font-weight: 900; margin-bottom: 22px; text-align: center;">Frequently Asked Questions</h2>
+
+      <div class="faq-card open">
+        <div class="faq-q">
+          <span>Is Exotic Music truly free with no subscription tiers?</span>
+          <span class="faq-icon">&#9662;</span>
+        </div>
+        <div class="faq-a">
+          Yes. Exotic Music offers zero subscriptions, no hidden charges, and zero intrusive ads between tracks. All 100M+ songs stream in pure 320kbps studio quality completely free.
+        </div>
+      </div>
+
+      <div class="faq-card">
+        <div class="faq-q">
+          <span>How does 320kbps audio quality compare to other streaming apps?</span>
+          <span class="faq-icon">&#9662;</span>
+        </div>
+        <div class="faq-a">
+          Most mainstream streaming platforms limit free accounts to 96kbps or 128kbps low-bitrate audio. Exotic Music streams uncompressed AAC 320kbps master quality by default, delivering punchy bass and crystalline highs.
+        </div>
+      </div>
+
+      <div class="faq-card">
+        <div class="faq-q">
+          <span>Can I play music stored in my phone's download folder?</span>
+          <span class="faq-icon">&#9662;</span>
+        </div>
+        <div class="faq-a">
+          Yes! Exotic Music functions as a complete hybrid music player. Tap the "Local" tab in the app to instantly scan and play your device's MP3, FLAC, WAV, and AAC audio files offline.
+        </div>
+      </div>
+
+      <div class="faq-card">
+        <div class="faq-q">
+          <span>Does the app continue playing in the background when the screen is locked?</span>
+          <span class="faq-icon">&#9662;</span>
+        </div>
+        <div class="faq-a">
+          Yes. Native Android MediaSession ensures smooth background playback with lockscreen album art, seek controls, and notification tray playback toggles.
+        </div>
+      </div>
     </div>
   </main>
 
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-bottom">
-        <div>&copy; 2026 Exotic Music. All Rights Reserved.</div>
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="brand" style="margin-bottom: 12px;">
+            <div class="brand-icon" style="width: 36px; height: 36px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#000000">
+                <path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/>
+              </svg>
+            </div>
+            <div class="brand-name" style="font-size: 1.25rem;">EXOTIC <span>MUSIC</span></div>
+          </div>
+          <p>The premier independent Android music player engineered by XSUPREME. Authentic studio quality, zero intrusive advertising, and complete user privacy.</p>
+          <a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank" class="btn-instagram" style="padding: 8px 18px; font-size: 0.85rem;">
+            Instagram @exoticmxsic
+          </a>
+        </div>
+
+        <div>
+          <h4 class="footer-col-head">Navigation</h4>
+          <ul class="footer-nav">
+            <li><a href="index.html">Overview</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Support & FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-head">Legal & Play Store</h4>
+          <ul class="footer-nav">
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="data-deletion.html">User Data Deletion</a></li>
+            <li><a href="dmca.html">DMCA Copyright Policy</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-head">Contact & Inquiries</h4>
+          <ul class="footer-nav">
+            <li><a href="mailto:owner@xsupreme.world">owner@xsupreme.world</a></li>
+            <li><a href="contact.html">Feedback Form</a></li>
+            <li><a href="data-deletion.html">Deletion Requests</a></li>
+            <li><a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank">Instagram Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div>&copy; 2026 Exotic Music / XSUPREME. All Rights Reserved.</div>
         <div style="display: flex; gap: 20px;">
-          <a href="index.html" style="color: var(--text-muted); text-decoration: none;">Home</a>
-          <a href="privacy-policy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
-          <a href="terms.html" style="color: var(--text-muted); text-decoration: none;">Terms of Service</a>
-          <a href="data-deletion.html" style="color: var(--text-muted); text-decoration: none;">Data Deletion</a>
-          <a href="dmca.html" style="color: var(--text-muted); text-decoration: none;">DMCA</a>
+          <a href="privacy-policy.html" style="color: var(--text-dim); text-decoration: none;">Privacy</a>
+          <a href="terms.html" style="color: var(--text-dim); text-decoration: none;">Terms</a>
+          <a href="data-deletion.html" style="color: var(--text-dim); text-decoration: none;">Data Deletion</a>
+          <a href="dmca.html" style="color: var(--text-dim); text-decoration: none;">DMCA</a>
         </div>
       </div>
     </div>

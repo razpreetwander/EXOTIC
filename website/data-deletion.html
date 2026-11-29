@@ -3,140 +3,161 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User Data & Account Deletion Request — Exotic Music</title>
-  <meta name="description" content="Official Google Play Store compliant User Data and Account Deletion Request portal for Exotic Music (com.global.exotic). Learn how to delete your data or submit a request.">
+  <title>User Data & Account Deletion — Exotic Music</title>
+  <meta name="description" content="Official Google Play Store User Data and Account Deletion Request Portal for Exotic Music (com.global.exotic) by XSUPREME.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="ambient-glow"></div>
+  <div class="bg-glow-top"></div>
 
   <!-- Header -->
   <header class="site-header">
-    <div class="container nav-wrapper">
-      <a href="index.html" class="brand-logo">
-        <img src="assets/logo.svg" alt="Exotic Music">
+    <div class="container nav-row">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#000000">
+            <path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/>
+          </svg>
+        </div>
+        <div class="brand-name">EXOTIC <span>MUSIC</span></div>
       </a>
+
       <nav>
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="index.html" class="nav-link">Home</a></li>
-          <li><a href="privacy-policy.html" class="nav-link">Privacy Policy</a></li>
-          <li><a href="terms.html" class="nav-link">Terms</a></li>
-          <li><a href="data-deletion.html" class="nav-link active">Data Deletion</a></li>
-          <li><a href="contact.html" class="nav-link">Support</a></li>
+        <ul class="nav-links" id="navLinks">
+          <li class="nav-item"><a href="index.html">Overview</a></li>
+          <li class="nav-item"><a href="index.html#features">Features</a></li>
+          <li class="nav-item"><a href="about.html">About</a></li>
+          <li class="nav-item"><a href="privacy-policy.html">Privacy</a></li>
+          <li class="nav-item"><a href="terms.html">Terms</a></li>
+          <li class="nav-item"><a href="contact.html">Support</a></li>
         </ul>
       </nav>
-      <div class="nav-actions">
-        <a href="index.html#download" class="btn btn-primary">Download App</a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+
+      <div class="nav-btn-wrap">
+        <a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank" class="btn-playstore" title="Get it on Google Play">
+          <svg class="btn-playstore-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M3.609 1.814L13.792 12 3.61 22.186a2.38 2.38 0 0 1-.61-.715V2.529c.197-.289.412-.537.61-.715z" fill="#00E5FF"/>
+            <path d="M14.914 13.12l2.12-2.12-10.42-6.016 8.3 8.136z" fill="#FFD600"/>
+            <path d="M17.741 10.292l3.181 1.836c.804.464.804 1.22 0 1.684l-3.181 1.836-2.12-2.12 2.12-2.236z" fill="#FF1744"/>
+            <path d="M14.914 13.12l-8.3 8.137 10.42-6.017-2.12-2.12z" fill="#00E676"/>
+          </svg>
+          <div class="btn-playstore-text">
+            <span class="subtext">GET IT ON</span>
+            <span class="maintext">Google Play</span>
+          </div>
+        </a>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+          </svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Title Header -->
-  <section class="legal-header">
-    <div class="container">
-      <span class="legal-badge">Google Play Store Data Safety Requirement</span>
-      <h1 class="legal-title">User Data & Account Deletion</h1>
-      <p class="legal-updated">Exotic Music respects your right to be forgotten. Delete your data instantly or request automated removal.</p>
+  <!-- Title -->
+  <section class="page-header container">
+    <div class="badge-pill">
+      <span class="badge-dot"></span>
+      GOOGLE PLAY DATA SAFETY REQUIREMENT
     </div>
+    <h1 class="page-title">User Data & Account Deletion</h1>
+    <p class="page-subtitle">Learn how to instantly purge your data on-device or submit an automated removal request.</p>
   </section>
 
-  <!-- Main Body -->
-  <main class="legal-body">
+  <!-- Content -->
+  <main class="container-narrow legal-section">
     <div class="legal-card">
-      <h2><span>1.</span> Our Data Policy</h2>
+      <h2><span>1.</span> Play Store Data Compliance</h2>
       <p>
-        In strict compliance with <strong>Google Play Developer Data Safety Policies</strong> and the <strong>GDPR Right to Erasure</strong>, this page provides transparent, step-by-step instructions on how users can request the deletion of all data associated with their use of the <strong>Exotic Music</strong> Android app (<code>com.global.exotic</code>) and web services.
+        In accordance with <strong>Google Play Developer Data Safety Policies</strong> and the <strong>GDPR Right to Erasure</strong>, this portal provides transparent mechanisms for users to delete their account and associated data from <strong>Exotic Music</strong> (Package: <code>com.global.exotic</code>).
       </p>
-      <div class="legal-highlight-box">
-        <strong>Important Notice:</strong> Exotic Music stores nearly all user preferences (favorites, playlists, search history) locally in your device's isolated application storage. You do not need to wait for developer approval to delete your data — you can delete it immediately directly from within the app.
+      <div class="callout-box">
+        <strong>Instant Device Purge:</strong> Exotic Music stores preferences (favorites, playlists, history) locally inside your Android device's isolated storage sandbox. You do not need to wait for developer approval to delete your data — you can delete it immediately directly from within the app.
       </div>
     </div>
 
     <div class="legal-card">
-      <h2><span>2.</span> How to Delete Your Data Instantly In-App (Recommended)</h2>
-      <p>You can permanently purge all stored information from your device in seconds:</p>
-      <ol style="padding-left: 24px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.8;">
-        <li>Open the <strong>Exotic Music</strong> app on your Android device.</li>
-        <li>Tap your <strong>Profile Avatar</strong> (or open Settings from the side drawer).</li>
-        <li>Select <strong>Account</strong>.</li>
-        <li>Tap <strong>"Log Out"</strong> or <strong>"Reset Profile & Clear Data"</strong>.</li>
-        <li>Confirm the prompt. All stored playlists, liked songs, history, and preferences will be permanently wiped immediately.</li>
+      <h2><span>2.</span> In-App Deletion Steps (Immediate)</h2>
+      <ol>
+        <li>Launch the <strong>Exotic Music</strong> app on your Android phone.</li>
+        <li>Tap your <strong>Profile Avatar</strong> in the top header (or open Settings from the side drawer).</li>
+        <li>Tap on <strong>Account</strong>.</li>
+        <li>Select <strong>"Log Out"</strong> or <strong>"Reset Profile & Clear Data"</strong>.</li>
+        <li>Confirm the action. All cached playlists, liked songs, history, and preferences are instantaneously and permanently wiped from your device.</li>
       </ol>
       <p>
-        Alternatively, go to your phone's <code>Android Settings &rarr; Apps &rarr; Exotic Music &rarr; Storage &rarr; Clear Data</code> to instantaneously wipe all data.
+        You can also navigate to your Android device's <code>Settings &rarr; Apps &rarr; Exotic Music &rarr; Storage &rarr; Clear Data</code> for an immediate zero-trace reset.
       </p>
     </div>
 
     <div class="legal-card">
-      <h2><span>3.</span> What Data is Deleted?</h2>
-      <p>When an account or data deletion is executed, the following information is permanently purged:</p>
+      <h2><span>3.</span> What Data is Erased?</h2>
       <ul>
-        <li><strong>Profile Information:</strong> Any voluntarily entered display name or email address.</li>
-        <li><strong>Playlists:</strong> All custom playlists created by the user and their associated song mappings.</li>
-        <li><strong>Favorite Tracks:</strong> The complete list of liked/hearted songs.</li>
-        <li><strong>Playback History:</strong> All recently played tracks and search query logs.</li>
-        <li><strong>Cached Media:</strong> Temporary album art thumbnails stored in app cache.</li>
+        <li><strong>Profile Data:</strong> Display name and email voluntarily entered during profile setup.</li>
+        <li><strong>Playlists:</strong> All custom user-created playlists and song mappings.</li>
+        <li><strong>Liked Tracks:</strong> All saved favorites.</li>
+        <li><strong>Listening History:</strong> Recently played track IDs and search logs.</li>
+        <li><strong>Cached Thumbnails:</strong> Temporary album art files.</li>
       </ul>
       <p>
-        <strong>Retention Period:</strong> None. Once deleted, the data is completely erased and cannot be recovered.
+        <strong>Retention Period:</strong> None. Once erased, data cannot be recovered.
       </p>
     </div>
 
     <!-- Web Deletion Request Form -->
-    <div class="form-card">
-      <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Submit a Web Data Deletion Request</h2>
-      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 24px;">
-        If you have uninstalled the app or wish to submit a formal server-side deletion request, please submit your email address below. Your request will be processed within 48 hours.
+    <div class="form-box">
+      <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 8px;">Submit a Web Deletion Request</h2>
+      <p style="color: var(--text-gray); font-size: 0.95rem; margin-bottom: 24px;">
+        If you have uninstalled the app and wish to submit a formal server-side deletion ticket, please submit your email address below. Requests are processed within 24–48 hours.
       </p>
 
       <div id="deletionSuccessMsg" style="display: none; margin-bottom: 20px;"></div>
 
       <form id="dataDeletionForm">
         <div class="form-group">
-          <label for="delName" class="form-label">Full Name / Display Name</label>
-          <input type="text" id="delName" class="form-input" placeholder="e.g. John Doe" required>
+          <label for="delName" class="form-label">Full Name / Profile Name</label>
+          <input type="text" id="delName" class="form-control" placeholder="e.g. John Doe" required>
         </div>
 
         <div class="form-group">
-          <label for="delEmail" class="form-label">Email Address Associated with App</label>
-          <input type="email" id="delEmail" class="form-input" placeholder="e.g. user@example.com" required>
+          <label for="delEmail" class="form-label">Email Address Used with App</label>
+          <input type="email" id="delEmail" class="form-control" placeholder="e.g. user@example.com" required>
         </div>
 
         <div class="form-group">
           <label for="delReason" class="form-label">Reason for Request (Optional)</label>
-          <select id="delReason" class="form-select">
-            <option value="General Account Deletion">I want all my data and profile removed</option>
-            <option value="Privacy Concerns">Privacy or security preference</option>
-            <option value="No Longer Using App">I no longer use Exotic Music</option>
-            <option value="Other">Other reason</option>
+          <select id="delReason" class="form-control">
+            <option value="General Deletion">I want all my data removed</option>
+            <option value="Privacy Preference">Privacy or security preference</option>
+            <option value="No Longer Using">I no longer use the application</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
         <div class="form-group">
           <label for="delNotes" class="form-label">Additional Instructions (Optional)</label>
-          <textarea id="delNotes" class="form-textarea" placeholder="Include any specific details about your device or request..."></textarea>
+          <textarea id="delNotes" class="form-control" placeholder="Any specific details regarding your device or request..."></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 16px;">
           Submit Deletion Request
         </button>
       </form>
     </div>
 
-    <div class="legal-card" style="margin-top: 30px;">
-      <h2><span>4.</span> Direct Developer Contact</h2>
+    <div class="legal-card" style="margin-top: 36px;">
+      <h2><span>4.</span> Direct Support Contact</h2>
       <p>
-        If you require manual assistance regarding data removal, you may also email our Data Privacy Officer directly at:
+        If you need manual support regarding data removal, you may contact the XSUPREME Data Office directly:
       </p>
-      <div class="legal-highlight-box">
-        <strong>Data Privacy Inquiries:</strong><br>
-        Email: <a href="mailto:privacy@exoticmusic.app" style="color: #FFF;">privacy@exoticmusic.app</a><br>
-        Subject Line: <code>[Data Deletion Request] - com.global.exotic</code><br>
-        Response Time: Under 24-48 business hours.
+      <div class="callout-box">
+        <strong>XSUPREME Data Privacy Office</strong><br>
+        Email: <a href="mailto:owner@xsupreme.world" style="color: #FFF;">owner@xsupreme.world</a><br>
+        Instagram: <a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank" style="color: #FFF;">@exoticmxsic</a><br>
+        Response Time: Under 24 business hours.
       </div>
     </div>
   </main>
@@ -144,14 +165,60 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-bottom">
-        <div>&copy; 2026 Exotic Music. All Rights Reserved.</div>
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="brand" style="margin-bottom: 12px;">
+            <div class="brand-icon" style="width: 36px; height: 36px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#000000">
+                <path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/>
+              </svg>
+            </div>
+            <div class="brand-name" style="font-size: 1.25rem;">EXOTIC <span>MUSIC</span></div>
+          </div>
+          <p>The premier independent Android music player engineered by XSUPREME. Authentic studio quality, zero intrusive advertising, and complete user privacy.</p>
+          <a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank" class="btn-instagram" style="padding: 8px 18px; font-size: 0.85rem;">
+            Instagram @exoticmxsic
+          </a>
+        </div>
+
+        <div>
+          <h4 class="footer-col-head">Navigation</h4>
+          <ul class="footer-nav">
+            <li><a href="index.html">Overview</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Support & FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-head">Legal & Play Store</h4>
+          <ul class="footer-nav">
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="data-deletion.html">User Data Deletion</a></li>
+            <li><a href="dmca.html">DMCA Copyright Policy</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-head">Contact & Inquiries</h4>
+          <ul class="footer-nav">
+            <li><a href="mailto:owner@xsupreme.world">owner@xsupreme.world</a></li>
+            <li><a href="contact.html">Feedback Form</a></li>
+            <li><a href="data-deletion.html">Deletion Requests</a></li>
+            <li><a href="https://www.instagram.com/exoticmxsic?bqrl=bGIxNWc5NDI4eHRp" target="_blank">Instagram Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div>&copy; 2026 Exotic Music / XSUPREME. All Rights Reserved.</div>
         <div style="display: flex; gap: 20px;">
-          <a href="index.html" style="color: var(--text-muted); text-decoration: none;">Home</a>
-          <a href="privacy-policy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
-          <a href="terms.html" style="color: var(--text-muted); text-decoration: none;">Terms of Service</a>
-          <a href="data-deletion.html" style="color: var(--primary); text-decoration: none;">Data Deletion</a>
-          <a href="dmca.html" style="color: var(--text-muted); text-decoration: none;">DMCA</a>
+          <a href="privacy-policy.html" style="color: var(--text-dim); text-decoration: none;">Privacy</a>
+          <a href="terms.html" style="color: var(--text-dim); text-decoration: none;">Terms</a>
+          <a href="data-deletion.html" style="color: var(--text-dim); text-decoration: none;">Data Deletion</a>
+          <a href="dmca.html" style="color: var(--text-dim); text-decoration: none;">DMCA</a>
         </div>
       </div>
     </div>
