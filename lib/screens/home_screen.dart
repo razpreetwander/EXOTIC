@@ -339,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _isLoadingTab = true;
     });
 
-    // Brief authentic Spotify loading spinner transition
+    // Brief loading transition
     Timer(const Duration(milliseconds: 200), () {
       if (mounted) {
         setState(() {
@@ -801,7 +801,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // 3. TAB 2: MUSIC (Exact Spotify Layout with Latest Releases)
+  // 3. TAB 2: MUSIC (Featured Music & Latest Releases)
   // =========================================================================
   List<Widget> _buildMusicTabSlivers(AudioPlayerProvider player, MusicLibraryProvider library, List<Song> songs) {
     return [
@@ -1036,7 +1036,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // WIDGET HELPERS (Authentic Spotify Styling)
+  // WIDGET HELPERS (Exotic Clean Styling)
   // =========================================================================
   Widget _buildSubChip(String label) {
     final isSelected = _musicSubFilter == label;

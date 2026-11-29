@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/settings_provider.dart';
 import '../theme/app_colors.dart';
-import '../widgets/device_picker_sheet.dart';
 import 'onboarding_screen.dart';
 import 'settings_subpages.dart';
 
@@ -19,7 +18,7 @@ class SettingsScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // Header: Back Arrow (if can pop) + Settings Title + Search Icon
+            // Header: Back Arrow (if can pop) + Settings Title
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
               child: Row(
@@ -39,11 +38,6 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.search, color: Colors.white, size: 24),
-                    onPressed: () => _showSearchSheet(context, settings),
-                  ),
                 ],
               ),
             ),
@@ -56,7 +50,7 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 8),
 
-                  // 1. Account
+                  // 1. Account Profile
                   _buildSettingTile(
                     icon: Icons.person_outline,
                     title: 'Account',
@@ -69,101 +63,11 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
 
-                  // Music Preferences & Onboarding
+                  // 2. Audio Streaming Quality
                   _buildSettingTile(
-                    icon: Icons.tune,
-                    title: 'Music taste & preferences',
-                    subtitle: 'Choose preferred languages & favorite artists',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const OnboardingScreen(isResetMode: true),
-                        ),
-                      );
-                    },
-                  ),
-
-                  // 2. Content & Display
-                  _buildSettingTile(
-                    icon: Icons.music_note_outlined,
-                    title: 'Content and display',
-                    subtitle: 'Visualizer (${settings.canvasVisualizer ? 'ON' : 'OFF'}) • Language: ${settings.appLanguage}',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const ContentDisplaySettingsScreen()),
-                      );
-                    },
-                  ),
-
-                  // 3. Privacy & Social
-                  _buildSettingTile(
-                    icon: Icons.lock_outline,
-                    title: 'Privacy and social',
-                    subtitle: settings.privateSession
-                        ? 'Private session ON (History Hidden)'
-                        : 'Private session • Public playlists',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const PrivacySettingsScreen()),
-                      );
-                    },
-                  ),
-
-                  // 4. Playback
-                  _buildSettingTile(
-                    icon: Icons.volume_up_outlined,
-                    title: 'Playback',
-                    subtitle: 'Equalizer • Gapless (${settings.gaplessPlayback ? 'ON' : 'OFF'}) • Crossfade (${settings.crossfadeDuration.toInt()}s)',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const PlaybackSettingsScreen()),
-                      );
-                    },
-                  ),
-
-                  // 5. Notifications
-                  _buildSettingTile(
-                    icon: Icons.notifications_none_outlined,
-                    title: 'Notifications',
-                    subtitle: 'Push Alerts (${settings.pushNotifications ? 'ON' : 'OFF'}) • Music updates',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
-                      );
-                    },
-                  ),
-
-                  // 6. Apps & Devices
-                  _buildSettingTile(
-                    icon: Icons.devices_outlined,
-                    title: 'Apps and devices',
-                    subtitle: 'Bluetooth • Connect audio output',
-                    onTap: () => _showDevicesSheet(context),
-                  ),
-
-                  // 7. Data-Saving & Offline
-                  _buildSettingTile(
-                    icon: Icons.arrow_circle_down_outlined,
-                    title: 'Data-saving and offline',
-                    subtitle: 'Data Saver (${settings.dataSaver ? 'ON' : 'OFF'}) • Cache: ${settings.cacheSizeMb.toStringAsFixed(1)} MB',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const DataSaverSettingsScreen()),
-                      );
-                    },
-                  ),
-
-                  // 8. Streaming Configuration
-                  _buildSettingTile(
-                    icon: Icons.bar_chart_outlined,
+                    icon: Icons.high_quality_outlined,
                     title: 'Streaming configuration',
-                    subtitle: 'Stream: ${settings.audioQuality}',
+                    subtitle: 'Stream: ${settings.audioQuality} (Lossless HD)',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -172,7 +76,7 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
 
-                  // 9. About & Support
+                  // 3. About & Support
                   _buildSettingTile(
                     icon: Icons.info_outline,
                     title: 'About and support',
@@ -185,7 +89,7 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
 
                   // Log out Button
                   Center(
@@ -226,99 +130,6 @@ class SettingsScreen extends StatelessWidget {
       subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
       trailing: const Icon(Icons.chevron_right, color: Colors.white54, size: 20),
       onTap: onTap,
-    );
-  }
-
-  void _showDevicesSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const DevicePickerSheet(),
-    );
-  }
-
-  void _showSearchSheet(BuildContext context, SettingsProvider settings) {
-    final searchController = TextEditingController();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF181818),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          top: 16,
-          left: 16,
-          right: 16,
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const Text(
-                'Search Settings',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: searchController,
-                autofocus: true,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'e.g. equalizer, stream quality, account, cache...',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-                  filled: true,
-                  fillColor: const Color(0xFF222222),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onSubmitted: (val) {
-                  final query = val.trim().toLowerCase();
-                  Navigator.pop(ctx);
-                  if (query.contains('equalizer') || query.contains('eq') || query.contains('playback')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaybackSettingsScreen()));
-                  } else if (query.contains('quality') || query.contains('audio') || query.contains('stream')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const StreamingConfigurationScreen()));
-                  } else if (query.contains('account') || query.contains('user') || query.contains('profile')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountSettingsScreen()));
-                  } else if (query.contains('cache') || query.contains('data') || query.contains('storage')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const DataSaverSettingsScreen()));
-                  } else if (query.contains('device') || query.contains('bluetooth')) {
-                    _showDevicesSheet(context);
-                  } else if (query.contains('privacy') || query.contains('social')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacySettingsScreen()));
-                  } else if (query.contains('notif')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()));
-                  } else if (query.contains('about') || query.contains('version')) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutSettingsScreen()));
-                  } else {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaybackSettingsScreen()));
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        ),
-      ),
     );
   }
 

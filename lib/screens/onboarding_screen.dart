@@ -20,25 +20,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
   late final PageController _pageController;
   int _currentPage = 0;
 
-  // Form State (Cleared prefill so user enters their own details)
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  // Form State (Personalize profile with Name & Gmail)
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _artistSearchController = TextEditingController();
-
-  bool _obscurePassword = true;
-  int _selectedDay = 15;
-  int _selectedMonth = 6;
-  int _selectedYear = 2000;
-  String _selectedGender = '';
-
-  bool _optOutMarketing = true;
-  bool _shareData = true;
 
   // Selected Languages (User chooses their own preferences)
   final Set<String> _selectedLanguages = {};
 
-  // Selected Artists (User chooses 3 or more)
+  // Selected Artists (User chooses preferred artists)
   final Set<String> _selectedArtists = {};
 
   String _artistCategoryFilter = 'For You';
@@ -326,8 +316,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
     }
     _dynamicArtists = List.from(_allArtists);
 
-    // If in reset mode from Settings, start at language selection (Page 7)
-    final initialPage = widget.isResetMode ? 7 : 0;
+    // If in reset mode from Settings, start at language selection (Page 1)
+    final initialPage = widget.isResetMode ? 1 : 0;
     _currentPage = initialPage;
     _pageController = PageController(initialPage: initialPage);
   }
@@ -337,7 +327,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
     _searchDebounce?.cancel();
     _pageController.dispose();
     _emailController.dispose();
-    _passwordController.dispose();
     _nameController.dispose();
     _artistSearchController.dispose();
     super.dispose();
@@ -449,7 +438,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
   }
 
   void _nextPage() {
-    if (_currentPage < 11) {
+    if (_currentPage < 2) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
@@ -504,28 +493,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
           physics: const NeverScrollableScrollPhysics(), // Controlled via buttons
           onPageChanged: (page) {
             setState(() => _currentPage = page);
-            if (page == 6) {
-              Future.delayed(const Duration(milliseconds: 1600), () {
-                if (mounted && _currentPage == 6) _nextPage();
-              });
-            } else if (page == 10) {
-              Future.delayed(const Duration(milliseconds: 2200), () {
-                if (mounted && _currentPage == 10) _completeOnboarding();
-              });
-            }
           },
           children: [
-            _buildPage0Landing(),
-            _buildPage1Email(),
-            _buildPage2Password(),
-            _buildPage3BirthDate(),
-            _buildPage4Gender(),
-            _buildPage5Name(),
-            _buildPage6LoadingDots(),
-            _buildPage7Notifications(),
+            _buildPageProfileSetup(),
             _buildPage8Languages(),
             _buildPage9Artists(),
-            _buildPage10GreatPicks(),
           ],
         ),
       ),
@@ -533,522 +505,179 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
   }
 
   // =========================================================================
-  // PAGE 0: LANDING WELCOME SCREEN (Video Frame 00:00)
+  // STEP 1: WELCOME & PROFILE SETUP (Username + Gmail)
   // =========================================================================
-  Widget _buildPage0Landing() {
-    return Padding(
+  Widget _buildPageProfileSetup() {
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       child: Column(
-        children: [
-          const Spacer(),
-          // App Logo
-          Image.asset(
-            'assets/images/app_logo.png',
-            width: 72,
-            height: 72,
-            errorBuilder: (_, __, ___) => const Icon(Icons.music_note, color: AppColors.primary, size: 72),
-          ),
-          const SizedBox(height: 32),
-          const Text(
-            'Millions of songs.\nFree on EXOTIC.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              height: 1.25,
-            ),
-          ),
-          const Spacer(),
-
-          // Primary Orange Button: Sign up for free
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-              ),
-              onPressed: _nextPage,
-              child: const Text('Sign up for free', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Continue with phone number
-          _buildOutlinedButton(
-            icon: Icons.phone_android,
-            text: 'Continue with phone number',
-            onTap: _nextPage,
-          ),
-          const SizedBox(height: 12),
-
-          // Continue with Google
-          _buildOutlinedButton(
-            icon: Icons.g_mobiledata,
-            text: 'Continue with Google',
-            onTap: _nextPage,
-          ),
-          const SizedBox(height: 24),
-
-          // Log in Text
-          GestureDetector(
-            onTap: _completeOnboarding,
-            child: const Text(
-              'Log in',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 1: CREATE ACCOUNT - EMAIL (Video Frame 00:01 - 00:18)
-  // =========================================================================
-  Widget _buildPage1Email() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader('Create account'),
-          const SizedBox(height: 24),
-          const Text(
-            "What's your email address?",
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            "You'll need to confirm this email later.",
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 14),
-
-          TextField(
-            controller: _emailController,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
-            keyboardType: TextInputType.emailAddress,
-            decoration: _inputDecoration('name@domain.com'),
-          ),
-          const SizedBox(height: 24),
-
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-              ),
-              onPressed: () {
-                final email = _emailController.text.trim();
-                if (email.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter your email address to continue')),
-                  );
-                } else {
-                  _nextPage();
-                }
-              },
-              child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ),
-          ),
-
-          const SizedBox(height: 32),
-          const Center(
-            child: Text('Or sign up with', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-          ),
-          const SizedBox(height: 18),
-
-          _buildOutlinedButton(icon: Icons.phone_android, text: 'Phone number', onTap: _nextPage),
-          const SizedBox(height: 12),
-          _buildOutlinedButton(icon: Icons.g_mobiledata, text: 'Google', onTap: _nextPage),
-          const Spacer(),
-
+          const SizedBox(height: 20),
+          // App Logo & Brand Header
           Center(
-            child: GestureDetector(
-              onTap: _completeOnboarding,
-              child: const Text(
-                'Already have an account? Log in',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 2: CREATE A PASSWORD (Video Frame 00:19 - 00:28)
-  // =========================================================================
-  Widget _buildPage2Password() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader('Create account'),
-          const SizedBox(height: 24),
-          const Text(
-            'Create a password',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Use at least 10 characters.',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 14),
-
-          TextField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
-            decoration: _inputDecoration('Password').copyWith(
-              suffixIcon: IconButton(
-                icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.white70),
-                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-              ),
-            ),
-          ),
-          const SizedBox(height: 28),
-
-          Center(
-            child: SizedBox(
-              width: 140,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                ),
-                onPressed: () {
-                  final pwd = _passwordController.text.trim();
-                  if (pwd.length < 6) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please enter a password with at least 6 characters')),
-                    );
-                  } else {
-                    _nextPage();
-                  }
-                },
-                child: const Text('Next', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 3: WHAT'S YOUR DATE OF BIRTH? (Video Frame 00:29 - 00:35)
-  // =========================================================================
-  Widget _buildPage3BirthDate() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader('Create account'),
-          const SizedBox(height: 24),
-          const Text(
-            "What's your date of birth?",
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
-          ),
-          const SizedBox(height: 40),
-
-          // 3-Wheel Date Picker
-          SizedBox(
-            height: 180,
-            child: Row(
+            child: Column(
               children: [
-                // Day
-                Expanded(
-                  child: CupertinoPicker(
-                    scrollController: FixedExtentScrollController(initialItem: _selectedDay - 1),
-                    itemExtent: 44,
-                    onSelectedItemChanged: (index) => setState(() => _selectedDay = index + 1),
-                    children: List.generate(31, (i) => Center(child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 20)))),
-                  ),
-                ),
-                // Month
-                Expanded(
-                  child: CupertinoPicker(
-                    scrollController: FixedExtentScrollController(initialItem: _selectedMonth - 1),
-                    itemExtent: 44,
-                    onSelectedItemChanged: (index) => setState(() => _selectedMonth = index + 1),
-                    children: const [
-                      Center(child: Text('Jan', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Feb', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Mar', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Apr', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('May', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Jun', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Jul', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Aug', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Sept', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Oct', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Nov', style: TextStyle(color: Colors.white, fontSize: 20))),
-                      Center(child: Text('Dec', style: TextStyle(color: Colors.white, fontSize: 20))),
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppColors.primaryGradient,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withOpacity(0.35),
+                        blurRadius: 18,
+                        spreadRadius: 2,
+                      ),
                     ],
                   ),
+                  child: const Center(
+                    child: Icon(Icons.music_note, color: Colors.black, size: 42),
+                  ),
                 ),
-                // Year
-                Expanded(
-                  child: CupertinoPicker(
-                    scrollController: FixedExtentScrollController(initialItem: 2010 - 1970),
-                    itemExtent: 44,
-                    onSelectedItemChanged: (index) => setState(() => _selectedYear = 1970 + index),
-                    children: List.generate(45, (i) => Center(child: Text('${1970 + i}', style: const TextStyle(color: Colors.white, fontSize: 20)))),
+                const SizedBox(height: 16),
+                const Text(
+                  'EXOTIC MUSIC',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2.0,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Pure 320kbps Music. Unlimited & Free.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 36),
 
-          const SizedBox(height: 40),
-          Center(
-            child: SizedBox(
-              width: 140,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                ),
-                onPressed: _nextPage,
-                child: const Text('Next', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
+          // Section Title
+          const Text(
+            'Personalize Your Profile',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 4: WHAT'S YOUR GENDER? (Video Frame 00:36 - 00:37)
-  // =========================================================================
-  Widget _buildPage4Gender() {
-    final genders = ['Female', 'Male', 'Non-binary', 'Other', 'Prefer not to say'];
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader('Create account'),
-          const SizedBox(height: 24),
+          const SizedBox(height: 4),
           const Text(
-            "What's your gender?",
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+            'Enter your name and Gmail to get started.',
+            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
           const SizedBox(height: 24),
 
-          Wrap(
-            spacing: 12,
-            runSpacing: 14,
-            children: genders.map((g) {
-              final isSel = _selectedGender == g;
-              return GestureDetector(
-                onTap: () {
-                  setState(() => _selectedGender = g);
-                  Future.delayed(const Duration(milliseconds: 200), _nextPage);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: isSel ? AppColors.primary : const Color(0xFF242424),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: isSel ? AppColors.primary : Colors.white24),
-                  ),
-                  child: Text(
-                    g,
-                    style: TextStyle(
-                      color: isSel ? Colors.black : Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 5: WHAT'S YOUR NAME? (Video Frame 00:38 - 00:46)
-  // =========================================================================
-  Widget _buildPage5Name() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader('Create account'),
-          const SizedBox(height: 24),
+          // Name / Username Field
           const Text(
-            "What's your name?",
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
-          ),
-          const SizedBox(height: 12),
-
-          TextField(
-            controller: _nameController,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
-            decoration: _inputDecoration('Your name'),
+            'Your Name',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'This appears on your EXOTIC profile.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-          ),
-
-          const SizedBox(height: 24),
-          const Text(
-            'By tapping "Create account", you agree to the EXOTIC MUSIC Terms of Use and Privacy Policy.',
-            style: TextStyle(fontSize: 11, color: AppColors.textMuted, height: 1.4),
+          TextField(
+            controller: _nameController,
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: 'e.g. Rahul, Simran, Alex',
+              hintStyle: const TextStyle(color: Colors.white38),
+              prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary, size: 22),
+              filled: true,
+              fillColor: const Color(0xFF1E1E1E),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              ),
+            ),
           ),
           const SizedBox(height: 20),
 
-          // Checkboxes
-          _buildCheckbox(
-            value: _optOutMarketing,
-            text: 'I would prefer not to receive marketing emails from EXOTIC.',
-            onChanged: (val) => setState(() => _optOutMarketing = val),
+          // Gmail / Email Field
+          const Text(
+            'Gmail / Email Address',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
           ),
-          const SizedBox(height: 14),
-          _buildCheckbox(
-            value: _shareData,
-            text: "Share my registration data with EXOTIC's content providers for marketing purposes.",
-            onChanged: (val) => setState(() => _shareData = val),
-          ),
-
-          const Spacer(),
-          Center(
-            child: SizedBox(
-              width: 180,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                ),
-                onPressed: () {
-                  final name = _nameController.text.trim();
-                  if (name.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please enter your name to create your account')),
-                    );
-                  } else {
-                    _nextPage();
-                  }
-                },
-                child: const Text('Create account', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _emailController,
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(
+              hintText: 'name@gmail.com',
+              hintStyle: const TextStyle(color: Colors.white38),
+              prefixIcon: const Icon(Icons.alternate_email, color: AppColors.primary, size: 22),
+              filled: true,
+              fillColor: const Color(0xFF1E1E1E),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
+          const SizedBox(height: 36),
 
-  // =========================================================================
-  // PAGE 6: LOADING PULSE SCREEN (Video Frame 00:47 - 00:54)
-  // =========================================================================
-  Widget _buildPage6LoadingDots() {
-    return const Center(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _PulsingDot(delay: 0),
-          SizedBox(width: 10),
-          _PulsingDot(delay: 200),
-          SizedBox(width: 10),
-          _PulsingDot(delay: 400),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PAGE 7: TURN ON NOTIFICATIONS (Video Frame 00:55 - 00:57)
-  // =========================================================================
-  Widget _buildPage7Notifications() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
-      child: Column(
-        children: [
-          const Spacer(),
-          Container(
-            width: 110,
-            height: 70,
-            decoration: BoxDecoration(
-              color: const Color(0xFF242424),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white12),
-            ),
-            child: const Center(
-              child: Icon(Icons.notifications_active, color: AppColors.primary, size: 36),
-            ),
-          ),
-          const SizedBox(height: 32),
-          const Text(
-            'Turn on notifications',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Get updates about new music, special offers, events and more.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
-          ),
-          const Spacer(),
-
+          // Continue Button
           SizedBox(
-            width: 220,
-            height: 48,
+            width: double.infinity,
+            height: 52,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
               ),
-              onPressed: _nextPage,
-              child: const Text('Turn on notifications', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          GestureDetector(
-            onTap: _nextPage,
-            child: const Text(
-              'Not now',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              onPressed: () {
+                final name = _nameController.text.trim();
+                final email = _emailController.text.trim();
+                if (name.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please enter your name to continue')),
+                  );
+                  return;
+                }
+                if (email.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please enter your Gmail / email to continue')),
+                  );
+                  return;
+                }
+                _nextPage();
+              },
+              child: const Text(
+                'Continue',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              ),
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Manage your notification categories in Settings at any time.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-          ),
         ],
       ),
     );
@@ -1059,10 +688,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
   // =========================================================================
   Widget _buildPage8Languages() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
+                onPressed: _previousPage,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'Music Preferences',
+                style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           const Text(
             'What music do you\nlike?',
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white, height: 1.2),
@@ -1218,12 +863,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
+                    onPressed: _previousPage,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text(
+                    'Favorite Artists',
+                    style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               const Text(
-                'Choose 3 or more\nartists you like.',
+                'Choose your favorite\nartists.',
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white, height: 1.2),
               ),
               const SizedBox(height: 14),
@@ -1412,12 +1073,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                       ),
-                      onPressed: () {
-                        _nextPage();
-                        // Trigger Great picks auto-transition
-                        Timer(const Duration(milliseconds: 2400), _nextPage);
-                      },
-                      child: const Text('Done', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      onPressed: _completeOnboarding,
+                      child: const Text('Start Listening', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     ),
                   ],
                 ),
@@ -1425,90 +1082,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
             ),
           ),
       ],
-    );
-  }
-
-  // =========================================================================
-  // PAGE 10: GREAT PICKS TRANSITION (Video Frame 01:20 - 01:23)
-  // =========================================================================
-  Widget _buildPage10GreatPicks() {
-    final displayList = _selectedArtists.map((name) {
-      return {
-        'name': name,
-        'image': _artistImages[name] ?? 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400',
-      };
-    }).take(5).toList();
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _nextPage,
-      child: Container(
-        color: const Color(0xFF121212),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Overlapping Avatars Row
-            SizedBox(
-              height: 90,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: displayList.map((a) {
-                  return Align(
-                    widthFactor: 0.65,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF121212), width: 3),
-                      ),
-                      child: CircleAvatar(
-                        radius: 36,
-                        backgroundImage: NetworkImage(a['image']!),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            const Text(
-              'Great picks!',
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white),
-            ),
-            const SizedBox(height: 20),
-
-            // 3 Pulsing dots + "Finding music for you..."
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _PulsingDot(delay: 0),
-                SizedBox(width: 8),
-                _PulsingDot(delay: 200),
-                SizedBox(width: 8),
-                _PulsingDot(delay: 400),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Finding music for you...',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-            ),
-            const SizedBox(height: 36),
-
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 12),
-              ),
-              onPressed: _completeOnboarding,
-              child: const Text('Continue', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1626,52 +1199,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
             fontWeight: FontWeight.bold,
             fontSize: 12,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-// Animated Pulsing Dot Widget for Spotify loading screen
-class _PulsingDot extends StatefulWidget {
-  final int delay;
-  const _PulsingDot({required this.delay});
-
-  @override
-  State<_PulsingDot> createState() => _PulsingDotState();
-}
-
-class _PulsingDotState extends State<_PulsingDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-    Future.delayed(Duration(milliseconds: widget.delay), () {
-      if (mounted) _controller.repeat(reverse: true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.2, end: 1.0).animate(_controller),
-      child: Container(
-        width: 10,
-        height: 10,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
         ),
       ),
     );

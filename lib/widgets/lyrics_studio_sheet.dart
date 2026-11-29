@@ -33,7 +33,7 @@ class _LyricsStudioSheetState extends State<LyricsStudioSheet> {
 
   final List<Map<String, String>> _fonts = [
     {'key': 'outfit', 'name': 'Exotic Modern', 'desc': 'Clean, ultra-crisp modern sans'},
-    {'key': 'montserrat', 'name': 'Spotify Bold', 'desc': 'Punchy, iconic music app typography'},
+    {'key': 'montserrat', 'name': 'Exotic Bold', 'desc': 'Punchy, iconic music typography'},
     {'key': 'poppins', 'name': 'Urban Flow', 'desc': 'Hip-Hop & Pop energetic groove'},
     {'key': 'spaceMono', 'name': 'Cyber Mono', 'desc': 'Synthwave, Phonk & EDM futuristic'},
     {'key': 'cinzel', 'name': 'Cinematic Serif', 'desc': 'Deep romantic & orchestral mood'},
@@ -44,7 +44,7 @@ class _LyricsStudioSheetState extends State<LyricsStudioSheet> {
     {'key': 'karaoke', 'name': 'Karaoke Pulse', 'desc': 'Active line pulses with neon orange backlight aura'},
     {'key': 'apple', 'name': 'Apple Smooth Glide', 'desc': 'Active line expands in bold focus, inactive lines blur softly'},
     {'key': 'wave', 'name': 'Wave Shimmer', 'desc': 'Active line shimmers with warm orange gradient flow'},
-    {'key': 'minimal', 'name': 'Minimal Crisp', 'desc': 'Classic Spotify-style fast highlight transition'},
+    {'key': 'minimal', 'name': 'Minimal Crisp', 'desc': 'Clean fast highlight transition'},
     {'key': 'neon', 'name': 'Neon Frame', 'desc': 'Active line is framed in glowing orange cyber border'},
   ];
 
