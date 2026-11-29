@@ -201,6 +201,7 @@ class SaavnApiService {
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return [];
       final results = jsonDecode(res.body)['data']?['results'] as List? ?? [];
+      final List<Map<String, dynamic>> albums = [];
       for (final a in results) {
         final images = a['image'] as List? ?? [];
         final imgUrl = images.isNotEmpty ? images.last['url']?.toString() ?? '' : '';
