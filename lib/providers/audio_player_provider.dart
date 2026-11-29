@@ -6,7 +6,6 @@ import '../models/song_model.dart';
 import '../data/music_data.dart';
 import '../services/drive_engine_service.dart';
 import '../services/saavn_api_service.dart';
-import '../services/yt_music_service.dart';
 import '../services/notification_service.dart';
 
 enum LoopState { off, loopAll, loopOne }
@@ -124,66 +123,62 @@ class AudioPlayerProvider with ChangeNotifier {
   Future<Song> _resolveSongStream(Song song) async {
     Song playableSong = song;
 
-    // 1. YouTube Direct Audio Resolution (Multi-layer: JioSaavn CDN -> Local Cache -> Piped -> Direct)
-    if (playableSong.id.startsWith('yt_') || playableSong.audioUrl.isEmpty) {
-      try {
-        final resolvedSource = await YtMusicService.resolvePlayableAudio(
-          playableSong.id,
-          title: playableSong.title,
-          artist: playableSong.artist,
-        );
-        if (resolvedSource.isNotEmpty) {
-          playableSong = playableSong.copyWith(audioUrl: resolvedSource);
-        }
-      } catch (e) {
-        debugPrint('Error resolving YouTube audio source: $e');
-      }
+    // If song already has valid direct audio URL (CDN or local file), return immediately
+    if (playableSong.audioUrl.isNotEmpty &&
+        !playableSong.audioUrl.startsWith('yt_') &&
+        (playableSong.audioUrl.startsWith('http') || playableSong.audioUrl.startsWith('/'))) {
+      return playableSong;
     }
-    // 2. JioSaavn Stream Resolution
-    else if (playableSong.isIncomplete || playableSong.audioUrl.isEmpty) {
+
+    // 1. Resolve via JioSaavn Song ID
+    if (playableSong.id.isNotEmpty && !playableSong.id.startsWith('yt_')) {
       try {
         final full = await SaavnApiService.getSongById(playableSong.id);
         if (full != null && full.audioUrl.isNotEmpty) {
-          playableSong = full;
+          return full.copyWith(isLiked: playableSong.isLiked);
         }
       } catch (e) {
-        debugPrint('Error resolving JioSaavn song stream: $e');
+        debugPrint('Error resolving JioSaavn song stream by ID: $e');
       }
     }
 
-    // 3. Fallback: If song is still missing audio URL and not local, resolve via Universal Engine
-    if (playableSong.audioUrl.isEmpty && !playableSong.audioUrl.startsWith('/')) {
-      try {
-        final fallbackStream = await YtMusicService.resolveFallbackAudio(playableSong.title, playableSong.artist);
-        if (fallbackStream.isNotEmpty) {
-          playableSong = playableSong.copyWith(audioUrl: fallbackStream);
+    // 2. Resolve via JioSaavn Search by title + artist
+    try {
+      final searchKey = '${playableSong.title} ${playableSong.artist}'.trim();
+      if (searchKey.isNotEmpty) {
+        final searchResults = await SaavnApiService.searchSongs(searchKey, limit: 5);
+        for (final s in searchResults) {
+          if (s.audioUrl.isNotEmpty && s.audioUrl.startsWith('http')) {
+            return playableSong.copyWith(
+              audioUrl: s.audioUrl,
+              coverUrl: playableSong.coverUrl.isEmpty ? s.coverUrl : playableSong.coverUrl,
+              duration: s.duration,
+              album: playableSong.album.isEmpty ? s.album : playableSong.album,
+            );
+          }
         }
-      } catch (e) {
-        debugPrint('Fallback Universal resolution error: $e');
       }
+    } catch (e) {
+      debugPrint('Error searching JioSaavn stream fallback: $e');
     }
 
     return playableSong;
   }
 
-  Future<void> playSong(Song song, {List<Song>? contextPlaylist}) async {
-    if (contextPlaylist != null && contextPlaylist.isNotEmpty) {
-      _playlist = List.from(contextPlaylist);
-    }
+  /// Plays a song at a specific index in the current queue
+  Future<void> playAtIndex(int index) async {
+    if (index < 0 || index >= _playlist.length) return;
 
+    _currentIndex = index;
     _isLoading = true;
     notifyListeners();
 
-    final Song playableSong = await _resolveSongStream(song);
+    final songToPlay = _playlist[index];
+    final playableSong = await _resolveSongStream(songToPlay);
 
-    int index = _playlist.indexWhere((s) => s.id == playableSong.id);
-    if (index == -1) {
-      _playlist.insert(0, playableSong);
-      index = 0;
-    } else {
+    if (index < _playlist.length) {
       _playlist[index] = playableSong;
     }
-    _currentIndex = index;
     _playedSongIds.add(playableSong.id);
 
     _fetchLyricsForSong(playableSong);
@@ -191,11 +186,29 @@ class AudioPlayerProvider with ChangeNotifier {
     await _startAudio(playableSong.audioUrl);
   }
 
+  Future<void> playSong(Song song, {List<Song>? contextPlaylist}) async {
+    if (contextPlaylist != null && contextPlaylist.isNotEmpty) {
+      _playlist = List.from(contextPlaylist);
+    }
+
+    int index = _playlist.indexWhere((s) =>
+        s.id == song.id ||
+        (s.title.toLowerCase() == song.title.toLowerCase() &&
+            s.artist.toLowerCase() == song.artist.toLowerCase()));
+
+    if (index == -1) {
+      _playlist.insert(0, song);
+      index = 0;
+    }
+
+    await playAtIndex(index);
+  }
+
   Future<void> playPlaylist(List<Song> songs, {int initialIndex = 0}) async {
     if (songs.isEmpty) return;
     _playlist = List.from(songs);
-    _currentIndex = initialIndex.clamp(0, _playlist.length - 1);
-    await playSong(_playlist[_currentIndex]);
+    final idx = initialIndex.clamp(0, _playlist.length - 1);
+    await playAtIndex(idx);
   }
 
   void _fetchLyricsForSong(Song song) async {
@@ -304,37 +317,27 @@ class AudioPlayerProvider with ChangeNotifier {
         }
       }
 
-      // 3. YouTube Fallback Resolution if candidates failed
+      // 3. Fallback: Re-query JioSaavn API directly for playable stream if candidates failed
       if (!success && currentSong != null) {
         try {
-          final ytStream = await YtMusicService.resolveFallbackAudio(currentSong!.title, currentSong!.artist);
-          if (ytStream.isNotEmpty) {
-            await _audioPlayer.stop();
-            if (ytStream.startsWith('/') || ytStream.startsWith('file://')) {
-              await _audioPlayer.play(DeviceFileSource(ytStream.replaceFirst('file://', '')));
-            } else {
-              await _audioPlayer.play(UrlSource(ytStream));
+          final searchKey = '${currentSong!.title} ${currentSong!.artist}'.trim();
+          final saavnRecover = await SaavnApiService.searchSongs(searchKey, limit: 3);
+          for (final track in saavnRecover) {
+            if (track.audioUrl.isNotEmpty && track.audioUrl.startsWith('http')) {
+              await _audioPlayer.stop();
+              await _audioPlayer.play(UrlSource(track.audioUrl));
+              success = true;
+              loadingTimeoutTimer?.cancel();
+              _isLoading = false;
+              _isPlaying = true;
+              _startSpectrumAnimation();
+              notifyListeners();
+              debugPrint("Successfully recovered with JioSaavn API stream: ${track.audioUrl}");
+              break;
             }
-            success = true;
-            loadingTimeoutTimer?.cancel();
-            _isLoading = false;
-            _isPlaying = true;
-            _startSpectrumAnimation();
-            notifyListeners();
-            debugPrint("Successfully recovered with YouTube audio fallback: ${currentSong!.title}");
           }
         } catch (err) {
-          debugPrint("YouTube fallback error: $err");
-        }
-      }
-
-      // 4. Final safety fallback
-      if (!success) {
-        try {
-          await _audioPlayer.play(UrlSource('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'));
-          success = true;
-        } catch (err) {
-          debugPrint("Fallback audio error: $err");
+          debugPrint("JioSaavn stream recovery error: $err");
         }
       }
     } finally {
@@ -348,7 +351,7 @@ class AudioPlayerProvider with ChangeNotifier {
 
   Future<void> togglePlayPause() async {
     if (currentSong == null && _playlist.isNotEmpty) {
-      await playSong(_playlist.first);
+      await playAtIndex(0);
       return;
     }
 
@@ -368,14 +371,18 @@ class AudioPlayerProvider with ChangeNotifier {
   Future<void> playNext() async {
     if (_playlist.isEmpty) return;
 
+    int nextIdx;
     if (_isShuffle) {
       final random = Random();
-      _currentIndex = random.nextInt(_playlist.length);
+      nextIdx = random.nextInt(_playlist.length);
+      if (_playlist.length > 1 && nextIdx == _currentIndex) {
+        nextIdx = (nextIdx + 1) % _playlist.length;
+      }
     } else {
       if (_currentIndex < _playlist.length - 1) {
-        _currentIndex++;
+        nextIdx = _currentIndex + 1;
       } else if (_loopState == LoopState.loopAll) {
-        _currentIndex = 0;
+        nextIdx = 0;
       } else {
         await _audioPlayer.stop();
         _isPlaying = false;
@@ -384,7 +391,7 @@ class AudioPlayerProvider with ChangeNotifier {
       }
     }
 
-    await playSong(_playlist[_currentIndex]);
+    await playAtIndex(nextIdx);
   }
 
   Future<void> playPrevious() async {
@@ -395,13 +402,14 @@ class AudioPlayerProvider with ChangeNotifier {
       return;
     }
 
+    int prevIdx;
     if (_currentIndex > 0) {
-      _currentIndex--;
+      prevIdx = _currentIndex - 1;
     } else {
-      _currentIndex = _playlist.length - 1;
+      prevIdx = _playlist.length - 1;
     }
 
-    await playSong(_playlist[_currentIndex]);
+    await playAtIndex(prevIdx);
   }
 
   void toggleShuffle() {
@@ -422,11 +430,11 @@ class AudioPlayerProvider with ChangeNotifier {
 
   void _handleTrackCompletion() async {
     if (_loopState == LoopState.loopOne && currentSong != null) {
-      seek(Duration.zero);
-      _audioPlayer.resume();
+      await seek(Duration.zero);
+      await _audioPlayer.resume();
     } else {
       if (currentSong != null) {
-        await _prefetchSuggestionsIfNeeded(currentSong!);
+        _prefetchSuggestionsIfNeeded(currentSong!);
       }
       playNext();
     }
@@ -487,8 +495,8 @@ class AudioPlayerProvider with ChangeNotifier {
         _currentIndex--;
       } else if (index == _currentIndex) {
         if (_playlist.isNotEmpty) {
-          _currentIndex = _currentIndex % _playlist.length;
-          _startAudio(_playlist[_currentIndex].audioUrl);
+          final nextPlayIdx = _currentIndex % _playlist.length;
+          playAtIndex(nextPlayIdx);
         } else {
           _currentIndex = -1;
           _audioPlayer.stop();

@@ -53,3 +53,4 @@ android/app/*.arsc
 android/app/*.properties
 !android/app/gradle.properties
 .ide/
+win999

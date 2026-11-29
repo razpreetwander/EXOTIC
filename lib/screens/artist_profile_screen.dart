@@ -7,7 +7,6 @@ import '../models/playlist_model.dart';
 import '../providers/audio_player_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../services/saavn_api_service.dart';
-import '../services/yt_music_service.dart';
 import '../theme/app_colors.dart';
 import 'playlist_detail_screen.dart';
 
@@ -77,11 +76,11 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
 
   Future<void> _fetchFullArtistProfile() async {
     try {
-      // If image is missing, fetch real YouTube DP in parallel
+      // If image is missing, fetch real official DP from JioSaavn
       if (_imageUrl.isEmpty || _imageUrl.contains('unsplash.com')) {
-        YtMusicService.getArtistProfilePic(widget.artist.name).then((ytPic) {
-          if (ytPic.isNotEmpty && mounted) {
-            setState(() => _imageUrl = ytPic);
+        SaavnApiService.getArtistProfilePic(widget.artist.name).then((pic) {
+          if (pic.isNotEmpty && mounted) {
+            setState(() => _imageUrl = pic);
           }
         });
       }
@@ -98,46 +97,44 @@ class _ArtistProfileScreenState extends State<ArtistProfileScreen> {
       if (artistId != null && artistId.isNotEmpty) {
         final details = await SaavnApiService.getArtistDetails(artistId);
         if (details != null && mounted) {
-          setState(() {
-            if (details['topSongs'] != null && (details['topSongs'] as List).isNotEmpty) {
-              _artistSongs = List<Song>.from(details['topSongs']);
-            }
-            _topAlbums = List<dynamic>.from(details['topAlbums'] ?? []);
-            _singles = List<Song>.from(details['singles'] ?? []);
-            _similarArtists = List<dynamic>.from(details['similarArtists'] ?? []);
-            if ((details['imageUrl'] as String?)?.isNotEmpty == true) {
-              _imageUrl = details['imageUrl'];
-            }
-            if (details['followerCount'] != null && (details['followerCount'] as num) > 0) {
-              _followerCount = (details['followerCount'] as num).toInt();
-            }
-            if ((details['bio'] as String?)?.isNotEmpty == true) {
-              _bio = details['bio'];
-            }
-            _isLoading = false;
-          });
-          return;
+          final topSongs = details['topSongs'] != null ? List<Song>.from(details['topSongs']) : <Song>[];
+          if (topSongs.isNotEmpty) {
+            setState(() {
+              _artistSongs = topSongs;
+              _topAlbums = List<dynamic>.from(details['topAlbums'] ?? []);
+              _singles = List<Song>.from(details['singles'] ?? []);
+              _similarArtists = List<dynamic>.from(details['similarArtists'] ?? []);
+              if ((details['imageUrl'] as String?)?.isNotEmpty == true) {
+                _imageUrl = details['imageUrl'];
+              }
+              if (details['followerCount'] != null && (details['followerCount'] as num) > 0) {
+                _followerCount = (details['followerCount'] as num).toInt();
+              }
+              if ((details['bio'] as String?)?.isNotEmpty == true) {
+                _bio = details['bio'];
+              }
+              _isLoading = false;
+            });
+            return;
+          }
         }
       }
 
-      // Universal Global Fallback (Works for ANY artist in the world: English, Punjabi, Hindi, etc.)
-      final saavnSongsFuture = SaavnApiService.searchSongs(widget.artist.name, limit: 25);
-      final ytSongsFuture = YtMusicService.getArtistSongs(widget.artist.name, limit: 15);
+      // Universal Fast Search from JioSaavn API
+      final saavnSongsFuture = SaavnApiService.searchSongs(widget.artist.name, limit: 30);
       final albumsFuture = SaavnApiService.searchAlbums(widget.artist.name, limit: 8);
-      final ytPicFuture = YtMusicService.getArtistProfilePic(widget.artist.name);
+      final picFuture = SaavnApiService.getArtistProfilePic(widget.artist.name);
 
       final saavnSongs = await saavnSongsFuture;
-      final ytSongs = await ytSongsFuture;
       final albums = await albumsFuture;
-      final ytPic = await ytPicFuture;
+      final pic = await picFuture;
 
-      final combined = [...saavnSongs, ...ytSongs];
       if (mounted) {
         setState(() {
-          _artistSongs = combined;
+          _artistSongs = saavnSongs;
           _topAlbums = albums;
           if (_imageUrl.isEmpty || _imageUrl.contains('unsplash.com')) {
-            _imageUrl = ytPic;
+            _imageUrl = pic;
           }
           _isLoading = false;
         });

@@ -24,6 +24,8 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
   int _selectedTab = 0; // 0 = Cover, 1 = Lyrics
   final ScrollController _lyricsScrollController = ScrollController();
   int _lastActiveLyricIndex = -1;
+  final Map<int, GlobalKey> _lyricKeys = {};
+  String? _currentActiveSongId;
 
   // Real-time Lyrics Customization & Translation State
   String _targetLyricLanguage = 'original';
@@ -548,6 +550,13 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
       );
     }
 
+    // Reset lyric state on song track change
+    if (_currentActiveSongId != song.id) {
+      _currentActiveSongId = song.id;
+      _lastActiveLyricIndex = -1;
+      _lyricKeys.clear();
+    }
+
     // Auto-trigger translation if target language is selected and track changed
     if (_targetLyricLanguage != 'original' && _lastTranslatedSongId != song.id && !_isTranslatingLyrics) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -559,25 +568,36 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
         ? _translatedLyrics!
         : rawLyrics;
 
-    // Auto-scroll to current active lyric line (centered in viewport)
+    // Auto-scroll to current active lyric line (Centered directly in viewport)
     final currentLineIndex = lyrics.indexWhere((line) {
       final idx = lyrics.indexOf(line);
       return provider.position >= line.timestamp &&
           (idx == lyrics.length - 1 || provider.position < lyrics[idx + 1].timestamp);
     });
 
-    if (currentLineIndex != -1 && currentLineIndex != _lastActiveLyricIndex && _lyricsScrollController.hasClients) {
+    if (currentLineIndex != -1 && currentLineIndex != _lastActiveLyricIndex) {
       _lastActiveLyricIndex = currentLineIndex;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_lyricsScrollController.hasClients) {
-          final viewportHeight = _lyricsScrollController.position.viewportDimension;
-          final targetOffset = (currentLineIndex * 64.0) - (viewportHeight / 2) + 32.0;
-          final clamped = targetOffset.clamp(0.0, _lyricsScrollController.position.maxScrollExtent);
-          _lyricsScrollController.animateTo(
-            clamped,
-            duration: const Duration(milliseconds: 350),
+        final key = _lyricKeys[currentLineIndex];
+        final ctx = key?.currentContext;
+        if (ctx != null && ctx.mounted) {
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.5, // Always centers the active orange line right in front of the user!
+            duration: const Duration(milliseconds: 320),
             curve: Curves.easeOutCubic,
           );
+        } else if (_lyricsScrollController.hasClients) {
+          final totalLines = lyrics.length;
+          if (totalLines > 1) {
+            final maxExtent = _lyricsScrollController.position.maxScrollExtent;
+            final targetOffset = (currentLineIndex / (totalLines - 1)) * maxExtent;
+            _lyricsScrollController.animateTo(
+              targetOffset.clamp(0.0, maxExtent),
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+            );
+          }
         }
       });
     }
@@ -600,15 +620,22 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
             ListView.builder(
               controller: _lyricsScrollController,
               physics: const BouncingScrollPhysics(),
+              cacheExtent: 2500,
               itemCount: lyrics.length,
               itemBuilder: (context, index) {
                 final line = lyrics[index];
                 final isCurrentLine = (index == currentLineIndex);
+                final itemKey = _lyricKeys.putIfAbsent(index, () => GlobalKey());
 
-                return GestureDetector(
-                  onTap: () => provider.seek(line.timestamp),
-                  onLongPress: () => _openLyricsStudioSheet(song, rawLyrics),
-                  child: _buildLyricAnimatedLine(line, isCurrentLine, baseStyle),
+                return Container(
+                  key: itemKey,
+                  child: GestureDetector(
+                    onTap: () {
+                      provider.seek(line.timestamp);
+                    },
+                    onLongPress: () => _openLyricsStudioSheet(song, rawLyrics),
+                    child: _buildLyricAnimatedLine(line, isCurrentLine, baseStyle),
+                  ),
                 );
               },
             ),

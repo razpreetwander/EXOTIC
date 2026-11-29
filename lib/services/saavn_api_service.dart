@@ -237,7 +237,37 @@ class SaavnApiService {
         lower.contains('default_artist');
   }
 
-  static final Map<String, String> _artistPicMemoryCache = {};
+  static final Map<String, String> _artistPicMemoryCache = {
+    'the weeknd': 'https://c.saavncdn.com/artists/The_Weeknd_002_20241003071400_500x500.jpg',
+    'taylor swift': 'https://c.saavncdn.com/artists/Taylor_Swift_003_20200226074119_500x500.jpg',
+    'drake': 'https://c.saavncdn.com/artists/Drake_006_20260520062317_500x500.jpg',
+    'dua lipa': 'https://c.saavncdn.com/artists/Dua_Lipa_004_20231120090922_500x500.jpg',
+    'ed sheeran': 'https://c.saavncdn.com/artists/Ed_Sheeran_002_20250625073038_500x500.jpg',
+    'justin bieber': 'https://c.saavncdn.com/artists/Justin_Bieber_005_20201127112218_500x500.jpg',
+    'ariana grande': 'https://c.saavncdn.com/artists/Ariana_Grande_002_20200227074744_500x500.jpg',
+    'billie eilish': 'https://c.saavncdn.com/artists/Billie_Eilish_003_20200227074812_500x500.jpg',
+    'post malone': 'https://c.saavncdn.com/artists/Post_Malone_002_20200227075142_500x500.jpg',
+    'bruno mars': 'https://c.saavncdn.com/artists/Bruno_Mars_002_20200227074823_500x500.jpg',
+    'coldplay': 'https://c.saavncdn.com/artists/Coldplay_003_20211015114515_500x500.jpg',
+    'eminem': 'https://c.saavncdn.com/artists/Eminem_002_20200227074903_500x500.jpg',
+    'imagine dragons': 'https://c.saavncdn.com/artists/Imagine_Dragons_002_20200227074955_500x500.jpg',
+    'karan aujla': 'https://c.saavncdn.com/artists/Karan_Aujla_005_20260925061936_500x500.jpg',
+    'diljit dosanjh': 'https://c.saavncdn.com/artists/Diljit_Dosanjh_005_20231025073054_500x500.jpg',
+    'sidhu moose wala': 'https://c.saavncdn.com/artists/Sidhu_Moose_Wala_004_20250617183705_500x500.jpg',
+    'shubh': 'https://c.saavncdn.com/artists/Shubh_000_20220921112507_500x500.jpg',
+    'ap dhillon': 'https://c.saavncdn.com/artists/AP_Dhillon_003_20230818113429_500x500.jpg',
+    'amrit maan': 'https://c.saavncdn.com/artists/Amrit_Maan_003_20220317070337_500x500.jpg',
+    'b praak': 'https://c.saavncdn.com/artists/B_Praak_004_20210709082725_500x500.jpg',
+    'jassie gill': 'https://c.saavncdn.com/artists/Jassie_Gill_004_20220617065939_500x500.jpg',
+    'amrinder gill': 'https://c.saavncdn.com/artists/Amrinder_Gill_003_20210924082827_500x500.jpg',
+    'arijit singh': 'https://c.saavncdn.com/artists/Arijit_Singh_004_20241118063717_500x500.jpg',
+    'shreya ghoshal': 'https://c.saavncdn.com/artists/Shreya_Ghoshal_007_20241101074144_500x500.jpg',
+    'atif aslam': 'https://c.saavncdn.com/artists/Atif_Aslam_004_20220324103822_500x500.jpg',
+    'jubin nautiyal': 'https://c.saavncdn.com/artists/Jubin_Nautiyal_004_20241118063737_500x500.jpg',
+    'sonu nigam': 'https://c.saavncdn.com/artists/Sonu_Nigam_003_20200227072443_500x500.jpg',
+    'darshan raval': 'https://c.saavncdn.com/artists/Darshan_Raval_004_20230713063544_500x500.jpg',
+    'neha kakkar': 'https://c.saavncdn.com/artists/Neha_Kakkar_006_20230720072709_500x500.jpg',
+  };
 
   /// Get Official High-Resolution 500x500 Artist Portrait
   static Future<String> getArtistProfilePic(String artistName) async {

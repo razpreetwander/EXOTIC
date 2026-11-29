@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/settings_provider.dart';
 import '../services/saavn_api_service.dart';
-import '../services/yt_music_service.dart';
 import '../theme/app_colors.dart';
 import 'main_navigation_screen.dart';
 
@@ -358,11 +357,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
         query = category;
       }
 
-      final saavnFuture = SaavnApiService.searchArtists(query, limit: 15);
-      final ytFuture = YtMusicService.searchArtists(query, limit: 8);
-
-      final saavnArtists = await saavnFuture;
-      final ytArtists = await ytFuture;
+      final saavnArtists = await SaavnApiService.searchArtists(query, limit: 20);
 
       final Set<String> seen = {};
       final List<Map<String, String>> list = [];
@@ -380,7 +375,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
       }
 
       // 2. Append dynamically discovered artists if they have valid portraits
-      for (final a in [...saavnArtists, ...ytArtists]) {
+      for (final a in saavnArtists) {
         final cleanName = a.name.trim();
         if (cleanName.isEmpty || seen.contains(cleanName.toLowerCase())) continue;
         seen.add(cleanName.toLowerCase());
@@ -421,16 +416,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
       setState(() => _isLoadingArtists = true);
 
       try {
-        final saavnFuture = SaavnApiService.searchArtists(clean, limit: 12);
-        final ytFuture = YtMusicService.searchArtists(clean, limit: 8);
-
-        final saavnArtists = await saavnFuture;
-        final ytArtists = await ytFuture;
+        final saavnArtists = await SaavnApiService.searchArtists(clean, limit: 16);
 
         final Set<String> seen = {};
         final List<Map<String, String>> list = [];
 
-        for (final a in [...saavnArtists, ...ytArtists]) {
+        for (final a in saavnArtists) {
           final cleanName = a.name.trim();
           if (cleanName.isEmpty || seen.contains(cleanName.toLowerCase())) continue;
           seen.add(cleanName.toLowerCase());

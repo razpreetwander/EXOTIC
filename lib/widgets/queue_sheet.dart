@@ -115,7 +115,7 @@ class QueueSheet extends StatelessWidget {
                             ],
                           ),
                           onTap: () {
-                            playerProvider.playSong(song, contextPlaylist: playlist);
+                            playerProvider.playAtIndex(index);
                           },
                         ),
                       );

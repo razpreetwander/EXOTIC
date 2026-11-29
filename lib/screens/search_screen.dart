@@ -8,7 +8,6 @@ import '../models/artist_model.dart';
 import '../providers/audio_player_provider.dart';
 import '../providers/music_library_provider.dart';
 import '../services/saavn_api_service.dart';
-import '../services/yt_music_service.dart';
 import '../theme/app_colors.dart';
 import 'artist_profile_screen.dart';
 
@@ -129,56 +128,21 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Parallel search for Songs from JioSaavn & YouTube
-      final saavnSongsFuture = SaavnApiService.searchSongs(cleanQuery, limit: 20);
-      final ytSongsFuture = YtMusicService.searchSongsOnly(cleanQuery, limit: 10);
-
-      // 2. Parallel search for Artists from JioSaavn & YouTube
-      final saavnArtistsFuture = SaavnApiService.searchArtists(cleanQuery, limit: 3);
-      final ytArtistsFuture = YtMusicService.searchArtists(cleanQuery);
+      // Direct Song and Artist search from JioSaavn API (100% playable 320kbps streams)
+      final saavnSongsFuture = SaavnApiService.searchSongs(cleanQuery, limit: 30);
+      final saavnArtistsFuture = SaavnApiService.searchArtists(cleanQuery, limit: 8);
 
       final saavnSongs = await saavnSongsFuture;
-      final ytSongs = await ytSongsFuture;
       final saavnArtists = await saavnArtistsFuture;
-      final ytArtists = await ytArtistsFuture;
-
-      // Merge Artists without duplicates
-      final Set<String> seenArtists = {};
-      final List<Artist> combinedArtists = [];
-      for (final a in [...saavnArtists, ...ytArtists]) {
-        final key = a.name.toLowerCase().trim();
-        if (key.isNotEmpty && !seenArtists.contains(key)) {
-          seenArtists.add(key);
-          combinedArtists.add(a);
-        }
-      }
-
-      // Merge Songs without duplicates (Blueprint Rule 4: Match title & artist)
-      final Set<String> existingSignatures = {};
-      final List<Song> combined = [];
-
-      for (final song in saavnSongs) {
-        final sig = '${song.title.toLowerCase().trim()}|${song.artist.toLowerCase().trim()}';
-        existingSignatures.add(sig);
-        combined.add(song);
-      }
-
-      for (final ytSong in ytSongs) {
-        final sig = '${ytSong.title.toLowerCase().trim()}|${ytSong.artist.toLowerCase().trim()}';
-        if (!existingSignatures.contains(sig)) {
-          existingSignatures.add(sig);
-          combined.add(ytSong);
-        }
-      }
 
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _searchResults = combined;
-        _artistResults = combinedArtists;
+        _searchResults = saavnSongs;
+        _artistResults = saavnArtists;
       });
     } catch (e) {
-      debugPrint('Error during hybrid music search: $e');
+      debugPrint('Error during API music search: $e');
       if (mounted) setState(() => _isLoading = false);
     }
   }
