@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Data & Account Deletion Request — Exotic Music</title>
+  <meta name="description" content="Official Google Play Store compliant User Data and Account Deletion Request portal for Exotic Music (com.global.exotic). Learn how to delete your data or submit a request.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo">
+        <img src="assets/logo.svg" alt="Exotic Music">
+      </a>
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="privacy-policy.html" class="nav-link">Privacy Policy</a></li>
+          <li><a href="terms.html" class="nav-link">Terms</a></li>
+          <li><a href="data-deletion.html" class="nav-link active">Data Deletion</a></li>
+          <li><a href="contact.html" class="nav-link">Support</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="index.html#download" class="btn btn-primary">Download App</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Title Header -->
+  <section class="legal-header">
+    <div class="container">
+      <span class="legal-badge">Google Play Store Data Safety Requirement</span>
+      <h1 class="legal-title">User Data & Account Deletion</h1>
+      <p class="legal-updated">Exotic Music respects your right to be forgotten. Delete your data instantly or request automated removal.</p>
+    </div>
+  </section>
+
+  <!-- Main Body -->
+  <main class="legal-body">
+    <div class="legal-card">
+      <h2><span>1.</span> Our Data Policy</h2>
+      <p>
+        In strict compliance with <strong>Google Play Developer Data Safety Policies</strong> and the <strong>GDPR Right to Erasure</strong>, this page provides transparent, step-by-step instructions on how users can request the deletion of all data associated with their use of the <strong>Exotic Music</strong> Android app (<code>com.global.exotic</code>) and web services.
+      </p>
+      <div class="legal-highlight-box">
+        <strong>Important Notice:</strong> Exotic Music stores nearly all user preferences (favorites, playlists, search history) locally in your device's isolated application storage. You do not need to wait for developer approval to delete your data — you can delete it immediately directly from within the app.
+      </div>
+    </div>
+
+    <div class="legal-card">
+      <h2><span>2.</span> How to Delete Your Data Instantly In-App (Recommended)</h2>
+      <p>You can permanently purge all stored information from your device in seconds:</p>
+      <ol style="padding-left: 24px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.8;">
+        <li>Open the <strong>Exotic Music</strong> app on your Android device.</li>
+        <li>Tap your <strong>Profile Avatar</strong> (or open Settings from the side drawer).</li>
+        <li>Select <strong>Account</strong>.</li>
+        <li>Tap <strong>"Log Out"</strong> or <strong>"Reset Profile & Clear Data"</strong>.</li>
+        <li>Confirm the prompt. All stored playlists, liked songs, history, and preferences will be permanently wiped immediately.</li>
+      </ol>
+      <p>
+        Alternatively, go to your phone's <code>Android Settings &rarr; Apps &rarr; Exotic Music &rarr; Storage &rarr; Clear Data</code> to instantaneously wipe all data.
+      </p>
+    </div>
+
+    <div class="legal-card">
+      <h2><span>3.</span> What Data is Deleted?</h2>
+      <p>When an account or data deletion is executed, the following information is permanently purged:</p>
+      <ul>
+        <li><strong>Profile Information:</strong> Any voluntarily entered display name or email address.</li>
+        <li><strong>Playlists:</strong> All custom playlists created by the user and their associated song mappings.</li>
+        <li><strong>Favorite Tracks:</strong> The complete list of liked/hearted songs.</li>
+        <li><strong>Playback History:</strong> All recently played tracks and search query logs.</li>
+        <li><strong>Cached Media:</strong> Temporary album art thumbnails stored in app cache.</li>
+      </ul>
+      <p>
+        <strong>Retention Period:</strong> None. Once deleted, the data is completely erased and cannot be recovered.
+      </p>
+    </div>
+
+    <!-- Web Deletion Request Form -->
+    <div class="form-card">
+      <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Submit a Web Data Deletion Request</h2>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 24px;">
+        If you have uninstalled the app or wish to submit a formal server-side deletion request, please submit your email address below. Your request will be processed within 48 hours.
+      </p>
+
+      <div id="deletionSuccessMsg" style="display: none; margin-bottom: 20px;"></div>
+
+      <form id="dataDeletionForm">
+        <div class="form-group">
+          <label for="delName" class="form-label">Full Name / Display Name</label>
+          <input type="text" id="delName" class="form-input" placeholder="e.g. John Doe" required>
+        </div>
+
+        <div class="form-group">
+          <label for="delEmail" class="form-label">Email Address Associated with App</label>
+          <input type="email" id="delEmail" class="form-input" placeholder="e.g. user@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="delReason" class="form-label">Reason for Request (Optional)</label>
+          <select id="delReason" class="form-select">
+            <option value="General Account Deletion">I want all my data and profile removed</option>
+            <option value="Privacy Concerns">Privacy or security preference</option>
+            <option value="No Longer Using App">I no longer use Exotic Music</option>
+            <option value="Other">Other reason</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="delNotes" class="form-label">Additional Instructions (Optional)</label>
+          <textarea id="delNotes" class="form-textarea" placeholder="Include any specific details about your device or request..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+          Submit Deletion Request
+        </button>
+      </form>
+    </div>
+
+    <div class="legal-card" style="margin-top: 30px;">
+      <h2><span>4.</span> Direct Developer Contact</h2>
+      <p>
+        If you require manual assistance regarding data removal, you may also email our Data Privacy Officer directly at:
+      </p>
+      <div class="legal-highlight-box">
+        <strong>Data Privacy Inquiries:</strong><br>
+        Email: <a href="mailto:privacy@exoticmusic.app" style="color: #FFF;">privacy@exoticmusic.app</a><br>
+        Subject Line: <code>[Data Deletion Request] - com.global.exotic</code><br>
+        Response Time: Under 24-48 business hours.
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 Exotic Music. All Rights Reserved.</div>
+        <div style="display: flex; gap: 20px;">
+          <a href="index.html" style="color: var(--text-muted); text-decoration: none;">Home</a>
+          <a href="privacy-policy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+          <a href="terms.html" style="color: var(--text-muted); text-decoration: none;">Terms of Service</a>
+          <a href="data-deletion.html" style="color: var(--primary); text-decoration: none;">Data Deletion</a>
+          <a href="dmca.html" style="color: var(--text-muted); text-decoration: none;">DMCA</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

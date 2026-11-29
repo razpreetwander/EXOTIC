@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMCA & Copyright Policy — Exotic Music</title>
+  <meta name="description" content="Official DMCA Copyright Infringement & Takedown Notice Policy for Exotic Music (com.global.exotic). Safe Harbor compliance under 17 U.S.C. § 512.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo">
+        <img src="assets/logo.svg" alt="Exotic Music">
+      </a>
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="privacy-policy.html" class="nav-link">Privacy Policy</a></li>
+          <li><a href="terms.html" class="nav-link">Terms</a></li>
+          <li><a href="dmca.html" class="nav-link active">DMCA</a></li>
+          <li><a href="contact.html" class="nav-link">Support</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="index.html#download" class="btn btn-primary">Download App</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Title Header -->
+  <section class="legal-header">
+    <div class="container">
+      <span class="legal-badge">Safe Harbor & Copyright Protection</span>
+      <h1 class="legal-title">DMCA & Copyright Policy</h1>
+      <p class="legal-updated">Exotic Music strictly respects the intellectual property rights of artists, publishers, and record labels.</p>
+    </div>
+  </section>
+
+  <!-- Main Body -->
+  <main class="legal-body">
+    <div class="legal-card">
+      <h2><span>1.</span> Safe Harbor Statement (17 U.S.C. § 512)</h2>
+      <p>
+        <strong>Exotic Music</strong> ("Service") operates in full compliance with the Digital Millennium Copyright Act of 1998 ("DMCA"). Exotic Music functions as an audio client and player interface indexing publicly accessible content delivery networks. We do not host, store, or claim proprietary ownership over third-party sound recordings, lyrics, or album artworks accessed through public CDN endpoints.
+      </p>
+      <p>
+        In accordance with Title 17, United States Code, Section 512(c)(2), we will respond expeditiously to legitimate notices of claimed copyright infringement that comply with statutory requirements and take appropriate action, including the disabling of search references or playback access.
+      </p>
+    </div>
+
+    <div class="legal-card">
+      <h2><span>2.</span> How to Submit a Valid DMCA Notice</h2>
+      <p>
+        To file a copyright infringement notification with Exotic Music, the copyright owner or authorized representative must send a written communication containing the following details:
+      </p>
+      <ul>
+        <li>A physical or electronic signature of a person authorized to act on behalf of the owner of an exclusive right that is allegedly infringed.</li>
+        <li>Identification of the copyrighted work claimed to have been infringed (e.g., song title, artist, ISRC code, album title).</li>
+        <li>Identification of the material claimed to be infringing and information reasonably sufficient to allow us to locate the material within the Service.</li>
+        <li>Contact information of the complaining party (physical address, telephone number, and an active email address).</li>
+        <li>A statement that the complaining party has a good faith belief that use of the material in the manner complained of is not authorized by the copyright owner, its agent, or the law.</li>
+        <li>A statement that the information in the notification is accurate, and under penalty of perjury, that the complaining party is authorized to act on behalf of the owner of an exclusive right that is allegedly infringed.</li>
+      </ul>
+    </div>
+
+    <!-- DMCA Notice Submission Form -->
+    <div class="form-card">
+      <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Online DMCA Notice Submission Form</h2>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 24px;">
+        Rights holders and authorized legal representatives may submit infringement reports through this expedited form:
+      </p>
+
+      <div id="dmcaSuccessMsg" style="display: none; margin-bottom: 20px;"></div>
+
+      <form id="dmcaForm">
+        <div class="form-group">
+          <label for="dmcaClaimant" class="form-label">Copyright Owner / Entity Name</label>
+          <input type="text" id="dmcaClaimant" class="form-input" placeholder="e.g. Record Label / Artist Management LLC" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dmcaRep" class="form-label">Authorized Representative Name</label>
+          <input type="text" id="dmcaRep" class="form-input" placeholder="e.g. Jane Smith, Legal Counsel" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dmcaEmail" class="form-label">Official Legal Email Address</label>
+          <input type="email" id="dmcaEmail" class="form-input" placeholder="e.g. legal@recordlabel.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dmcaWork" class="form-label">Copyrighted Work (Track Title, Artist, Album)</label>
+          <input type="text" id="dmcaWork" class="form-input" placeholder="e.g. 'Song Title' by Artist Name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dmcaDetails" class="form-label">Details / URLs / Identifying Information</label>
+          <textarea id="dmcaDetails" class="form-textarea" placeholder="Provide specific track IDs, CDN links, or searchable titles inside the Exotic Music catalog..." required></textarea>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 10px; align-items: flex-start;">
+          <input type="checkbox" id="dmcaPerjury" required style="margin-top: 5px; accent-color: var(--primary);">
+          <label for="dmcaPerjury" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+            I confirm under penalty of perjury that I am the copyright owner or authorized to act on behalf of the owner, and I hold a good faith belief that the cited use is unauthorized.
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+          Submit DMCA Takedown Notice
+        </button>
+      </form>
+    </div>
+
+    <div class="legal-card" style="margin-top: 30px;">
+      <h2><span>3.</span> Counter-Notification Procedure (17 U.S.C. § 512(g))</h2>
+      <p>
+        If material provided or uploaded by a user is removed pursuant to a DMCA notice and the user believes the removal was a result of mistake or misidentification, the user may file a Counter-Notification with our Designated Agent containing:
+      </p>
+      <ul>
+        <li>The user's physical or electronic signature.</li>
+        <li>Identification of the material that has been removed or disabled.</li>
+        <li>A statement under penalty of perjury that the user has a good faith belief that the material was removed or disabled as a result of mistake or misidentification.</li>
+        <li>The user's name, address, telephone number, and consent to the jurisdiction of the federal district court.</li>
+      </ul>
+    </div>
+
+    <div class="legal-card">
+      <h2><span>4.</span> Designated Copyright Agent Contact</h2>
+      <p>You may also submit official legal notices via postal mail or email to our Designated Agent:</p>
+      <div class="legal-highlight-box">
+        <strong>Exotic Music Copyright Administration</strong><br>
+        Email: <a href="mailto:dmca@exoticmusic.app" style="color: #FFF;">dmca@exoticmusic.app</a><br>
+        Attn: DMCA Copyright Agent (Exotic Music)<br>
+        Response Timeline: Under 24-48 business hours upon receipt of statutory notice.
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 Exotic Music. All Rights Reserved.</div>
+        <div style="display: flex; gap: 20px;">
+          <a href="index.html" style="color: var(--text-muted); text-decoration: none;">Home</a>
+          <a href="privacy-policy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+          <a href="terms.html" style="color: var(--text-muted); text-decoration: none;">Terms of Service</a>
+          <a href="data-deletion.html" style="color: var(--text-muted); text-decoration: none;">Data Deletion</a>
+          <a href="dmca.html" style="color: var(--primary); text-decoration: none;">DMCA</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
