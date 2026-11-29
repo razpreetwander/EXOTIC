@@ -728,8 +728,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => ArtistProfileScreen(
-                                artistName: item.title,
-                                artistImageUrl: item.imageUrl,
+                                artist: item.artist ??
+                                    Artist(
+                                      id: 'artist_${item.title.hashCode}',
+                                      name: item.title,
+                                      imageUrl: item.imageUrl,
+                                      bio: 'Exotic Premier Verified Artist.',
+                                      language: 'Punjabi',
+                                      genre: 'Music',
+                                    ),
                               ),
                             ),
                           );
@@ -747,10 +754,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => PlaylistDetailScreen(
-                                title: albumMap['name'] ?? item.title,
-                                coverUrl: albumMap['imageUrl'] ?? item.imageUrl,
-                                description: albumMap['artist'] ?? '',
-                                playlistId: albumMap['id'],
+                                playlist: Playlist(
+                                  id: albumMap['id']?.toString() ?? 'album_${item.title.hashCode}',
+                                  title: albumMap['name'] ?? item.title,
+                                  description: albumMap['artist'] ?? '',
+                                  coverUrl: albumMap['imageUrl'] ?? item.imageUrl,
+                                  songs: [],
+                                ),
                               ),
                             ),
                           );
@@ -1113,8 +1123,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => ArtistProfileScreen(
-                                artistName: item.title,
-                                artistImageUrl: item.imageUrl,
+                                artist: item.artist ??
+                                    Artist(
+                                      id: 'artist_${item.title.hashCode}',
+                                      name: item.title,
+                                      imageUrl: item.imageUrl,
+                                      bio: 'Exotic Premier Verified Artist.',
+                                      language: 'Punjabi',
+                                      genre: 'Music',
+                                    ),
                               ),
                             ),
                           );
@@ -1132,10 +1149,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => PlaylistDetailScreen(
-                                title: albumMap['name'] ?? item.title,
-                                coverUrl: albumMap['imageUrl'] ?? item.imageUrl,
-                                description: albumMap['artist'] ?? '',
-                                playlistId: albumMap['id'],
+                                playlist: Playlist(
+                                  id: albumMap['id']?.toString() ?? 'album_${item.title.hashCode}',
+                                  title: albumMap['name'] ?? item.title,
+                                  description: albumMap['artist'] ?? '',
+                                  coverUrl: albumMap['imageUrl'] ?? item.imageUrl,
+                                  songs: [],
+                                ),
                               ),
                             ),
                           );
@@ -1218,10 +1238,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => PlaylistDetailScreen(
-                                title: albTitle,
-                                coverUrl: albImg,
-                                description: albArtist,
-                                playlistId: albId,
+                                playlist: Playlist(
+                                  id: albId?.toString() ?? 'album_${albTitle.hashCode}',
+                                  title: albTitle,
+                                  description: albArtist,
+                                  coverUrl: albImg,
+                                  songs: [],
+                                ),
                               ),
                             ),
                           );
@@ -1231,10 +1254,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => PlaylistDetailScreen(
-                                title: albTitle,
-                                coverUrl: albImg,
-                                description: albArtist,
-                                playlistId: albId,
+                                playlist: Playlist(
+                                  id: albId?.toString() ?? 'album_${albTitle.hashCode}',
+                                  title: albTitle,
+                                  description: albArtist,
+                                  coverUrl: albImg,
+                                  songs: [],
+                                ),
                               ),
                             ),
                           );
